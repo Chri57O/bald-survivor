@@ -579,6 +579,19 @@
       .pause-actions .big-btn {
         width: 100%; min-height: 54px; padding: 13px 18px; font-size: 18px;
       }
+      /* Tastino volume nel pannello pausa: icona altoparlante +
+         scritta, stessa misura degli altri pulsanti */
+      #pause-sound {
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+      }
+      #pause-sound svg { width: 26px; height: 26px; flex: none; }
+      #pause-sound .sound-off-icon { display: none; }
+      #pause-sound.muted {
+        background: linear-gradient(180deg, #f3e2e2, #d8b8b8);
+        border-color: #7a4a4a; color: #4a2222;
+      }
+      #pause-sound.muted .sound-on-icon { display: none; }
+      #pause-sound.muted .sound-off-icon { display: block; }
       #gameover-title { font-size: clamp(24px, 6vw, 48px); }
       #choices {
         display: grid; grid-template-columns: repeat(3, 1fr);
@@ -768,6 +781,11 @@
         <h2 id="pause-title">Pausa</h2>
         <div class="pause-actions">
           <button id="pause-resume" class="big-btn" type="button">Riprendi</button>
+          <button id="pause-sound" class="big-btn secondary" type="button" aria-pressed="false" aria-label="Togli il volume">
+            <svg class="sound-on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.5 9.5 0 0 1 0 13"/></svg>
+            <svg class="sound-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
+            <span id="pause-sound-label">Volume acceso</span>
+          </button>
           <button id="pause-menu" class="big-btn secondary" type="button">Torna al menu principale</button>
         </div>
       </div>
@@ -4531,8 +4549,29 @@
         return { x: x, y: y };
       }
 
-      /* ============================ Suoni ============================ */
+      /* ============================ Suoni ============================
+         Tutti i suoni del gioco passano da beep(): il tastino volume
+         nel pannello pausa alza soundMuted e beep() tace ovunque
+         (partita, menu, tutti i capitoli). La scelta è salvata e
+         rispettata alla riapertura. */
       var audioCtx = null, lastHitSound = 0, pickupCombo = 0, pickupComboTimer = 0;
+      var soundMuted = false;
+      try { soundMuted = localStorage.getItem("gioco-pixel-volume") === "off"; } catch (err) {}
+      var pauseSoundBtn = document.getElementById("pause-sound");
+      function updateSoundBtn() {
+        pauseSoundBtn.classList.toggle("muted", soundMuted);
+        pauseSoundBtn.setAttribute("aria-pressed", soundMuted ? "true" : "false");
+        pauseSoundBtn.setAttribute("aria-label", soundMuted ? "Riattiva il volume" : "Togli il volume");
+        document.getElementById("pause-sound-label").textContent =
+          soundMuted ? "Volume spento" : "Volume acceso";
+      }
+      updateSoundBtn();
+      pauseSoundBtn.addEventListener("click", function () {
+        soundMuted = !soundMuted;
+        try { localStorage.setItem("gioco-pixel-volume", soundMuted ? "off" : "on"); } catch (err) {}
+        updateSoundBtn();
+        if (!soundMuted) beep(660, 0.08, "triangle", 0.04); /* conferma riaccensione */
+      });
       window.addEventListener("pointerdown", function () {
         if (!audioCtx) {
           try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (err) { audioCtx = null; }
@@ -4540,7 +4579,7 @@
         if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
       });
       function beep(freq, dur, type, vol, slideTo, delay) {
-        if (!audioCtx) return;
+        if (!audioCtx || soundMuted) return;
         var t0 = audioCtx.currentTime + (delay || 0);
         var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
         osc.type = type || "sine";
