@@ -8,6 +8,32 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- Web app iOS da Home (standalone + black-translucent +
+         viewport-fit=cover): la pagina parte dal bordo superiore,
+         ma 100dvh/innerHeight valgono schermo MENO la status bar
+         (~47pt), quindi sotto resta una banda vuota alta quanto la
+         status bar. Qui, prima del primo paint, --app-height viene
+         portata all'altezza fisica dello schermo; in CSS il
+         fallback è 100lvh (viewport grande, include le zone sotto
+         le barre), mai 100dvh. Lo script del gioco la risincronizza
+         a ogni resize/orientamento. -->
+    <script>
+      (function () {
+        try {
+          var standalone = window.navigator.standalone === true ||
+            (window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches ||
+             window.matchMedia("(display-mode: fullscreen)").matches ||
+             window.matchMedia("(display-mode: minimal-ui)").matches));
+          if (!standalone || !window.screen) return;
+          var portrait = window.innerHeight >= window.innerWidth;
+          var full = portrait ? Math.max(screen.width, screen.height)
+                              : Math.min(screen.width, screen.height);
+          if (full > window.innerHeight + 2) {
+            document.documentElement.style.setProperty("--app-height", full + "px");
+          }
+        } catch (err) {}
+      })();
+    </script>
     <link rel="icon" href="data:," />
     <title>Bald Survivor!</title>
     <link rel="manifest" href="manifest.webmanifest" />
@@ -34,8 +60,8 @@
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body {
         margin: 0; padding: 0;
-        width: 100%; height: 100vh; height: 100dvh; height: var(--app-height, 100dvh);
-        min-height: 100vh; min-height: 100dvh; min-height: var(--app-height, 100dvh);
+        width: 100%; height: 100vh; height: 100lvh; height: var(--app-height, 100lvh);
+        min-height: 100vh; min-height: 100lvh; min-height: var(--app-height, 100lvh);
         overflow: hidden; overscroll-behavior: none;
         /* sfondo notte coerente col gioco: mai una banda grigia
            nella zona home indicator della web app iOS */
@@ -47,7 +73,7 @@
       }
       #game {
         position: fixed; top: 0; left: 0;
-        width: 100vw; height: 100vh; height: 100dvh; height: var(--app-height, 100dvh);
+        width: 100vw; height: 100vh; height: 100lvh; height: var(--app-height, 100lvh);
         display: block;
         image-rendering: pixelated;
       }
@@ -398,7 +424,7 @@
       /* Schermata iniziale: anteprima sempre visibile in alto,
          opzioni scorribili sotto, azioni fisse in basso */
       #customize { align-items: stretch; justify-content: center; z-index: 30; padding: 0; overflow: hidden; }
-      #customize .panel { display: flex; flex-direction: column; height: 100vh; height: 100dvh; height: var(--app-height, 100dvh); }
+      #customize .panel { display: flex; flex-direction: column; height: 100vh; height: 100lvh; height: var(--app-height, 100lvh); }
       .customize-head {
         flex: none;
         padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 10px;
@@ -489,7 +515,7 @@
       @media (max-width: 560px) { #chapters { grid-template-columns: 1fr; } }
       #vignette {
         position: fixed; top: 0; left: 0; z-index: 4;
-        width: 100vw; height: 100vh; height: 100dvh; height: var(--app-height, 100dvh);
+        width: 100vw; height: 100vh; height: 100lvh; height: var(--app-height, 100lvh);
         pointer-events: none; opacity: 0;
         box-shadow: inset 0 0 90px 30px rgba(214, 32, 32, 0.85);
       }
@@ -497,7 +523,7 @@
       /* Schermate di level up e fine partita */
       .overlay {
         position: fixed; top: 0; left: 0; z-index: 20;
-        width: 100vw; height: 100vh; height: 100dvh; height: var(--app-height, 100dvh);
+        width: 100vw; height: 100vh; height: 100lvh; height: var(--app-height, 100lvh);
         display: none; align-items: center; justify-content: center;
         background: rgba(16, 26, 36, 0.76);
         padding: calc(16px + env(safe-area-inset-top, 0px)) 16px
@@ -617,7 +643,7 @@
       /* Schermata iniziale: titolo del gioco */
       #title-screen {
         position: fixed; top: 0; left: 0; z-index: 40;
-        width: 100vw; height: 100vh; height: 100dvh; height: var(--app-height, 100dvh);
+        width: 100vw; height: 100vh; height: 100lvh; height: var(--app-height, 100lvh);
         display: none; flex-direction: column; align-items: center; justify-content: center;
         gap: clamp(10px, 3.5vh, 30px);
         padding: calc(20px + env(safe-area-inset-top, 0px)) 16px
@@ -6366,18 +6392,50 @@
       var ctx = canvas.getContext("2d");
       var viewW = 0, viewH = 0, scale = 1;
 
-      /* Web app iOS da Home: a volte innerHeight si ferma sopra la
-         home indicator e sotto resta una banda vuota. Se siamo in
-         standalone e lo schermo fisico è più alto del viewport,
-         --app-height porta pagina, canvas e schermate al bordo. */
+      /* Web app iOS da Home: con black-translucent + viewport-fit
+         cover la pagina parte dal bordo superiore, ma innerHeight
+         (e 100dvh) valgono schermo meno la status bar, quindi sotto
+         resta una banda vuota alta quanto la status bar stessa.
+         In standalone --app-height porta pagina, canvas e schermate
+         all'altezza fisica dello schermo (fallback CSS: 100lvh).
+         La stessa logica gira già in <head> prima del primo paint;
+         qui si risincronizza a resize/orientamento/pageshow. */
+      function isStandaloneApp() {
+        return window.navigator.standalone === true ||
+          (window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches ||
+           window.matchMedia("(display-mode: fullscreen)").matches ||
+           window.matchMedia("(display-mode: minimal-ui)").matches));
+      }
+      function safeAreaInsetTop() {
+        var probe = document.createElement("div");
+        probe.style.cssText = "position:fixed;visibility:hidden;" +
+          "padding-top:env(safe-area-inset-top,0px);";
+        document.body.appendChild(probe);
+        var value = parseFloat(window.getComputedStyle(probe).paddingTop) || 0;
+        probe.remove();
+        return value;
+      }
       function syncAppHeight() {
-        var standalone = (window.matchMedia &&
-              window.matchMedia("(display-mode: standalone)").matches) ||
-            window.navigator.standalone === true;
-        if (!standalone || !window.screen) return;
+        if (!isStandaloneApp()) return;
         var portrait = window.innerHeight >= window.innerWidth;
-        var full = portrait ? Math.max(screen.width, screen.height)
-                            : Math.min(screen.width, screen.height);
+        var full = 0;
+        if (window.screen) {
+          full = portrait ? Math.max(screen.width, screen.height)
+                          : Math.min(screen.width, screen.height);
+        }
+        /* Se screen non è affidabile: innerHeight + status bar
+           ricostruisce l'altezza fisica (il vuoto sotto è proprio
+           l'inset superiore). Solo se combacia quasi con screen,
+           per non sforare quando innerHeight è già pieno. */
+        var rebuilt = window.innerHeight + safeAreaInsetTop();
+        if (!full || Math.abs(rebuilt - full) <= 2) full = Math.max(full, rebuilt);
+        if (window.visualViewport) {
+          var vv = Math.round(window.visualViewport.height +
+                              window.visualViewport.offsetTop);
+          if (vv > window.innerHeight && (!full || vv <= full + 2)) {
+            full = Math.max(full, vv);
+          }
+        }
         if (full > window.innerHeight + 2) {
           document.documentElement.style.setProperty("--app-height", full + "px");
         } else {
@@ -6399,6 +6457,7 @@
       }
       window.addEventListener("resize", resize);
       window.addEventListener("orientationchange", resize);
+      window.addEventListener("pageshow", resize);
       if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
       resize();
 
