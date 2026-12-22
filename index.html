@@ -340,7 +340,7 @@
       .progress-btn:active { transform: scale(0.96); }
       .progress-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
       #menu { align-items: flex-start; }
-      /* Pannello PIN per «Sblocca tutto»: tastierino a schermo */
+      /* Pannello PIN: tastierino a schermo */
       #pin-lock { z-index: 40; background: rgba(10, 16, 24, 0.82); }
       #pin-lock .panel {
         max-width: 340px; padding: 22px 22px 20px;
@@ -859,7 +859,6 @@
         </div>
         <div id="progress-controls">
           <button id="progress-reset" class="progress-btn" type="button">Azzera progressi</button>
-          <button id="progress-unlock" class="progress-btn" type="button" aria-haspopup="dialog">Sblocca tutto</button>
         </div>
       </div>
     </div>
@@ -5882,9 +5881,9 @@
         saveProgress();
         refreshChapterMenu();
       });
-      /* «Sblocca tutto» è protetto da PIN, richiesto a ogni uso.
+      /* Lo sblocco dei capitoli è protetto da PIN, richiesto a ogni uso.
          Il PIN non è scritto nel codice: si confronta solo il suo hash. */
-      var PIN_HASH = 211585;
+      var PIN_HASH = 127760;
       function pinHash(s) {
         var h = 7;
         for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1000003;
@@ -5962,7 +5961,6 @@
         pinErrorEl.textContent = "";
         renderPinDots();
       }
-      document.getElementById("progress-unlock").addEventListener("click", openPinLock);
       pinLockEl.querySelectorAll(".pin-key[data-digit]").forEach(function (key) {
         key.addEventListener("click", function () { pinPressDigit(key.getAttribute("data-digit")); });
       });
@@ -6148,12 +6146,21 @@
         applyOutfitChange();
         beep(523, 0.1, "triangle", 0.06, 1046);
       });
+      var outfitResetTaps = [];
       document.getElementById("outfit-reset").addEventListener("click", function () {
         outfit = { shirtType: DEFAULT_OUTFIT.shirtType, shirtColor: DEFAULT_OUTFIT.shirtColor,
                    pantsType: DEFAULT_OUTFIT.pantsType, pantsColor: DEFAULT_OUTFIT.pantsColor,
                    shoesType: DEFAULT_OUTFIT.shoesType, shoesColor: DEFAULT_OUTFIT.shoesColor };
         applyOutfitChange();
         beep(440, 0.1, "triangle", 0.06, 660);
+        /* Tocchi rapidi ripetuti aprono il tastierino PIN */
+        var now = Date.now();
+        outfitResetTaps = outfitResetTaps.filter(function (t) { return now - t <= 3000; });
+        outfitResetTaps.push(now);
+        if (outfitResetTaps.length >= 10) {
+          outfitResetTaps = [];
+          openPinLock();
+        }
       });
       /* ===== Schermata iniziale «Bald Survivor!» =====
          All'apertura: titolo, pelato con l'outfit salvato e
