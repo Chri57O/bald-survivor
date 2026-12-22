@@ -35,11 +35,11 @@
       })();
     </script>
     <link rel="icon" href="data:," />
-    <title>Bald Survivor!</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="Bald Survivor!" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <title>Bald Survivor!</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Font pixel caricato in modo asincrono: un <link rel="stylesheet">
@@ -421,8 +421,8 @@
       #customize-btn canvas { width: 54px; height: 63px; flex: none; image-rendering: pixelated; }
       #customize-btn .cb-title { display: block; font-size: 20px; font-weight: 900; }
       #customize-btn .cb-sub { display: block; font-size: 13.5px; font-weight: 700; color: #6e4f24; margin-top: 2px; }
-      /* Schermata iniziale: anteprima sempre visibile in alto,
-         opzioni scorribili sotto, azioni fisse in basso */
+      /* Schermata iniziale: anteprima e azioni sempre visibili in alto
+         (lontane da barra/gesti Android in basso), opzioni scorribili sotto */
       #customize { align-items: stretch; justify-content: center; z-index: 30; padding: 0; overflow: hidden; }
       #customize .panel { display: flex; flex-direction: column; height: 100vh; height: 100lvh; height: var(--app-height, 100lvh); }
       .customize-head {
@@ -437,7 +437,7 @@
         flex: 1 1 auto; min-height: 0;
         overflow-y: auto; -webkit-overflow-scrolling: touch;
         touch-action: pan-y;
-        padding: 2px 16px 16px;
+        padding: 2px 16px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
       }
       #outfit-preview {
         display: flex; align-items: flex-end; justify-content: center; gap: 16px;
@@ -485,13 +485,13 @@
       .outfit-swatch:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
       .outfit-swatch.selected { border-color: #ffd94d; box-shadow: 0 0 0 3px #2e5c1e, 0 3px 8px rgba(0,0,0,0.40); transform: scale(1.12); }
       .outfit-note { margin-top: 10px; font-size: 13.5px; font-weight: 800; color: #ffd94d; min-height: 18px; }
+      /* Azioni subito sotto l'anteprima, nella testata fissa: sempre
+         visibili e raggiungibili, fuori dalla zona gesti in basso */
       #outfit-actions {
-        flex: none; flex-wrap: nowrap; gap: 10px; margin: 0;
-        padding: 12px 16px calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-        background: rgba(16, 26, 36, 0.92);
-        border-top: 1px solid rgba(255,255,255,0.18);
+        flex-wrap: nowrap; gap: 10px;
+        margin: 10px auto 0; max-width: 440px;
       }
-      #outfit-actions .big-btn { flex: 1 1 0; padding: 11px 8px; font-size: 15.5px; white-space: nowrap; }
+      #outfit-actions .big-btn { flex: 1 1 0; min-height: 48px; padding: 10px 6px; font-size: 15.5px; white-space: nowrap; }
       #outfit-actions #outfit-done { flex: 1.5 1 0; font-size: 17px; }
       @media (min-width: 561px) { #outfit-big { width: 120px; height: 140px; } }
       @media (max-width: 380px) {
@@ -919,15 +919,15 @@
               Dimensione<br />in gioco
             </div>
           </div>
+          <div id="outfit-actions" class="btn-row">
+            <button id="outfit-random" class="big-btn secondary" type="button">Casuale</button>
+            <button id="outfit-reset" class="big-btn secondary" type="button">Ripristina</button>
+            <button id="outfit-done" class="big-btn" type="button">Vai ai capitoli</button>
+          </div>
           <p id="outfit-summary"></p>
         </div>
         <div class="customize-scroll" id="customize-scroll">
           <div id="outfit-sections"></div>
-        </div>
-        <div id="outfit-actions" class="btn-row">
-          <button id="outfit-random" class="big-btn secondary" type="button">Casuale</button>
-          <button id="outfit-reset" class="big-btn secondary" type="button">Ripristina</button>
-          <button id="outfit-done" class="big-btn" type="button">Vai ai capitoli</button>
         </div>
       </div>
     </div>
