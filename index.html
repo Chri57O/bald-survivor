@@ -4418,6 +4418,7 @@
       }
       function resumeGame() {
         if (gameState !== "paused") return;
+        enterFullscreen(); /* rientro esplicito: se uscito dal fullscreen su Android, lo richiede */
         gameState = "playing";
         resetStick();
         keys = {};
@@ -5817,6 +5818,7 @@
           if (!chapterUnlocked(chapter)) { showMenu(); return; }
           currentChapter = chapter;
         }
+        enterFullscreen(); /* avvio capitolo: rientro se uscito dal fullscreen su Android */
         resetStick();
         document.getElementById("pause").classList.remove("show");
         document.body.classList.remove("paused");
@@ -6282,8 +6284,49 @@
         g.fillStyle = glow;
         g.fillRect(0, 0, w, h);
       }
+      /* Android: in web app installata (display standalone) la
+         barra di navigazione di sistema (indietro/home/recenti)
+         resta visibile; la nasconde solo il fullscreen vero.
+         Lo si chiede al primo tocco su «Premi per giocare» (serve
+         un gesto utente) e di nuovo solo ai rientri espliciti
+         (Riprendi dalla pausa, avvio capitolo) se l'utente ne è
+         uscito, mai a ogni tocco. Su iOS Safari/standalone la
+         Fullscreen API non c'è: non succede nulla, nessun errore.
+         Su desktop (puntatore fine) non si forza il fullscreen. */
+      function enterFullscreen() {
+        try {
+          if (document.fullscreenElement) return;
+          var el = document.documentElement;
+          if (!el || typeof el.requestFullscreen !== "function") return;
+          if (window.matchMedia &&
+              !window.matchMedia("(pointer: coarse)").matches) return;
+          var lockPortrait = function () {
+            try {
+              if (window.screen && screen.orientation &&
+                  typeof screen.orientation.lock === "function") {
+                var locked = screen.orientation.lock("portrait");
+                if (locked && typeof locked.catch === "function") {
+                  locked.catch(function () {});
+                }
+              }
+            } catch (err) {}
+          };
+          var pending;
+          try {
+            pending = el.requestFullscreen({ navigationUI: "hide" });
+          } catch (err) {
+            pending = el.requestFullscreen();
+          }
+          if (pending && typeof pending.then === "function") {
+            pending.then(lockPortrait, function () {});
+          } else {
+            lockPortrait();
+          }
+        } catch (err) {}
+      }
       function startFromTitle() {
         if (gameState !== "title") return;
+        enterFullscreen();
         titleScreenEl.classList.remove("show");
         try {
           openCustomize("menu");
