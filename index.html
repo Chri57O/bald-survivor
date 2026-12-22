@@ -111,7 +111,7 @@
         z-index: 5;
       }
       #xp-wrap {
-        position: relative; height: 18px;
+        position: relative; height: 18px; margin-right: 56px;
         background: rgba(20, 32, 42, 0.78);
         border: 2px solid rgba(255,255,255,0.55);
         border-radius: 999px; overflow: hidden;
@@ -205,7 +205,7 @@
       #shampoo-label svg { flex: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.6)); }
       /* Barra progresso capitolo con tacche mini-boss / boss */
       #chapter-wrap {
-        position: relative; height: 12px; margin-top: 6px;
+        position: relative; height: 12px; margin-top: 6px; margin-right: 56px;
         background: rgba(20, 32, 42, 0.78);
         border: 2px solid rgba(255,255,255,0.40);
         border-radius: 999px; overflow: visible;
@@ -506,6 +506,46 @@
         text-shadow: 0 3px 0 rgba(90, 58, 0, 0.55), 0 6px 18px rgba(0,0,0,0.45);
       }
       .panel p { margin: 0; font-size: 16px; font-weight: 600; color: #e4efda; }
+      /* Pulsante pausa: angolo in alto a destra dell'HUD, accanto
+         alle barre esperienza/capitolo (che gli lasciano 56px).
+         Visibile solo in partita (classe .show da updateHud). */
+      #pause-btn {
+        position: fixed;
+        top: calc(8px + env(safe-area-inset-top, 0px));
+        right: calc(10px + env(safe-area-inset-right, 0px));
+        width: 48px; height: 48px; z-index: 15;
+        display: none; align-items: center; justify-content: center;
+        font: inherit; font-size: 18px; font-weight: 900; letter-spacing: 1px;
+        color: #f2f7e8; background: rgba(20, 32, 42, 0.82);
+        border: 2px solid rgba(255,255,255,0.55); border-radius: 14px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.30);
+        cursor: pointer; touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #pause-btn.show { display: flex; }
+      #pause-btn:active { transform: scale(0.94); }
+      #pause-btn:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+      /* In pausa anche le pulsazioni CSS delle barrette si fermano */
+      body.paused #form-fill.urgent, body.paused #shampoo-fill.urgent {
+        animation-play-state: paused;
+      }
+      /* Pannello pausa: stessa carta crema delle scelte bonus */
+      #pause { z-index: 25; }
+      #pause .panel {
+        max-width: 380px; padding: 26px 22px 22px;
+        background: linear-gradient(180deg, #fff8e6, #ffe7ae);
+        border: 3px solid #8a6238; border-radius: 22px;
+        box-shadow: 0 14px 34px rgba(0,0,0,0.50), inset 0 2px 0 rgba(255,255,255,0.8);
+        color: #2c2410;
+      }
+      #pause-title {
+        color: #2c2410; margin-bottom: 20px;
+        text-shadow: 0 2px 0 rgba(255,255,255,0.55);
+      }
+      .pause-actions { display: flex; flex-direction: column; gap: 12px; }
+      .pause-actions .big-btn {
+        width: 100%; min-height: 54px; padding: 13px 18px; font-size: 18px;
+      }
       #gameover-title { font-size: clamp(24px, 6vw, 48px); }
       #choices {
         display: grid; grid-template-columns: repeat(3, 1fr);
@@ -688,6 +728,17 @@
     <div id="stick" role="application" aria-label="Analogico per muovere il personaggio">
       <div id="knob"></div>
     </div>
+    <button id="pause-btn" type="button" aria-label="Pausa" aria-haspopup="dialog">&#10074;&#10074;</button>
+    <div id="pause" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="panel">
+        <h2 id="pause-title">Pausa</h2>
+        <div class="pause-actions">
+          <button id="pause-resume" class="big-btn" type="button">Riprendi</button>
+          <button id="pause-menu" class="big-btn secondary" type="button">Torna al menu principale</button>
+        </div>
+      </div>
+    </div>
+
     <div id="levelup" class="overlay" role="dialog" aria-modal="true" aria-labelledby="levelup-title">
       <div class="panel">
         <h2 id="levelup-title">Livello 2!</h2>
@@ -4041,7 +4092,7 @@
       var fireTimer = 0.3;            /* primo raggio quasi subito */
 
       /* ============================ Stato di partita ============================ */
-      var gameState = "title";        /* title | customize | menu | playing | levelup | bossdown | gameover | victory */
+      var gameState = "title";        /* title | customize | menu | playing | paused | levelup | bossdown | gameover | victory */
       var currentChapter = 1;         /* 1 montagna | 2 arena | 3 barberia | 4 CSC | 5 fornaio */
       var playerPushX = 0, playerPushY = 0; /* spinta del getto del phon */
       var gameTime = 0, kills = 0;
@@ -4306,6 +4357,67 @@
       window.addEventListener("pointerup", stickEnd);
       window.addEventListener("pointercancel", stickEnd);
 
+      /* ============================ Pausa ============================
+         Solo da "playing": in levelup, bossdown e fine partita il
+         pulsante è nascosto e Esc/P non fanno nulla. In pausa
+         update() si ferma del tutto (timer capitolo, spawn, nemici,
+         proiettili, trasformazioni, shampoo, effetti e "elapsed",
+         da cui dipendono le animazioni disegnate), così alla ripresa
+         tutto riparte esattamente da dov'era: il loop aggiorna
+         lastTime a ogni frame, quindi niente salto di tempo. */
+      var pauseBtnEl = document.getElementById("pause-btn");
+      var pauseEl = document.getElementById("pause");
+      var hintRemaining = 0; /* ms di suggerimento rimasti, congelati in pausa */
+      function pauseGame() {
+        if (gameState !== "playing") return;
+        gameState = "paused";
+        resetStick();
+        keys = {};
+        if (hintTimer) {
+          clearTimeout(hintTimer); hintTimer = null;
+          hintRemaining = Math.max(0, hintLockUntil - performance.now());
+        }
+        document.body.classList.add("paused");
+        pauseEl.classList.add("show");
+        beep(520, 0.08, "triangle", 0.04);
+        document.getElementById("pause-resume").focus({ preventScroll: true });
+      }
+      function resumeGame() {
+        if (gameState !== "paused") return;
+        gameState = "playing";
+        resetStick();
+        keys = {};
+        document.body.classList.remove("paused");
+        pauseEl.classList.remove("show");
+        if (hintRemaining > 0 && !hintHidden) {
+          hintLockUntil = performance.now() + hintRemaining;
+          if (hintTimer) clearTimeout(hintTimer);
+          hintTimer = setTimeout(function () {
+            hintTimer = null; hintLockUntil = 0; hideHint();
+          }, hintRemaining);
+        }
+        hintRemaining = 0;
+        /* niente pulsante focalizzato in partita: Invio/Spazio non
+           devono riattivarlo per sbaglio */
+        if (document.activeElement) document.activeElement.blur();
+        beep(660, 0.08, "triangle", 0.04);
+      }
+      function quitToMenu() {
+        if (gameState !== "paused") return;
+        hintRemaining = 0;
+        if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
+        hintLockUntil = 0; hideHint();
+        document.body.classList.remove("paused");
+        pauseEl.classList.remove("show");
+        showMenu(); /* abbandona la partita: progressi e outfit salvati restano */
+      }
+      pauseBtnEl.addEventListener("click", function () {
+        pauseGame();
+        pauseBtnEl.blur();
+      });
+      document.getElementById("pause-resume").addEventListener("click", resumeGame);
+      document.getElementById("pause-menu").addEventListener("click", quitToMenu);
+
       /* Trasformazioni a tempo: ci si trasforma solo raccogliendo una
          chela (granchio) o una piuma (pellicano) lasciate dai nemici.
          Allo scadere si torna ragazzo; raccoglierne un'altra mentre si
@@ -4356,6 +4468,10 @@
       window.addEventListener("keydown", function (e) {
         keys[e.key.toLowerCase()] = true;
         if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(e.key.toLowerCase()) >= 0) e.preventDefault();
+        if ((e.key === "Escape" || e.key.toLowerCase() === "p") && !e.repeat) {
+          if (gameState === "playing") { pauseGame(); return; }
+          if (gameState === "paused") { resumeGame(); return; }
+        }
         if (gameState === "title") {
           startFromTitle();
         } else if (gameState === "levelup" && ["1", "2", "3"].indexOf(e.key) >= 0) {
@@ -5648,6 +5764,8 @@
 
       function showMenu() {
         resetStick();
+        document.getElementById("pause").classList.remove("show");
+        document.body.classList.remove("paused");
         bossDeath = null;
         gameState = "menu";
         refreshChapterMenu();
@@ -5666,6 +5784,8 @@
           currentChapter = chapter;
         }
         resetStick();
+        document.getElementById("pause").classList.remove("show");
+        document.body.classList.remove("paused");
         bossDeath = null;
         gameState = "playing";
         gameTime = 0; kills = 0;
@@ -6175,6 +6295,7 @@
       }
       function updateHud(force) {
         if (force) hudCache = {};
+        pauseBtnEl.classList.toggle("show", gameState === "playing");
         var xpPct = Math.round(clamp(xp / xpNext, 0, 1) * 100);
         setHud("xpW", xpFillEl.style, "width", xpPct + "%");
         setHud("xpT", xpLabelEl, "textContent", "Livello " + level + " · " + xp + "/" + xpNext);
@@ -6220,7 +6341,7 @@
           formWrapEl.setAttribute("aria-valuenow", formPct);
         }
         var shampooActive = shampooTimer > 0 &&
-          (gameState === "playing" || gameState === "levelup");
+          (gameState === "playing" || gameState === "levelup" || gameState === "paused");
         shampooWrapEl.classList.toggle("show", shampooActive);
         if (shampooActive) {
           var shampooPct = Math.round(clamp(shampooTimer / SHAMPOO_DURATION, 0, 1) * 100);
@@ -9381,6 +9502,7 @@
       }
 
       function update(dt) {
+        if (gameState === "paused") return; /* pausa: tutto congelato, animazioni comprese */
         elapsed += dt;
         if (gameState === "bossdown") { updateBossDeath(dt); updateFx(dt); return; }
         if (gameState !== "playing") { updateFx(dt); return; }
@@ -11561,7 +11683,7 @@
           camX = fromX + (targetX - fromX) * panP;
           camY = fromY + (targetY - fromY) * panP;
         }
-        if (shake > 0) {
+        if (shake > 0 && gameState !== "paused") {
           camX += (Math.random() - 0.5) * shake;
           camY += (Math.random() - 0.5) * shake;
         }
