@@ -16,7 +16,20 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+    <!-- Font pixel caricato in modo asincrono: un <link rel="stylesheet">
+         normale bloccherebbe l'esecuzione dello script del gioco finché
+         il foglio di stile non arriva, e con una rete lenta o filtrata
+         la schermata titolo resterebbe senza personaggio e senza click.
+         Così il gioco parte subito col font di riserva e Press Start 2P
+         si applica appena è pronto. -->
+    <script>
+      (function () {
+        var fontLink = document.createElement("link");
+        fontLink.rel = "stylesheet";
+        fontLink.href = "https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap";
+        document.head.appendChild(fontLink);
+      })();
+    </script>
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body {
@@ -6118,12 +6131,22 @@
       function startFromTitle() {
         if (gameState !== "title") return;
         titleScreenEl.classList.remove("show");
-        openCustomize("menu");
+        try {
+          openCustomize("menu");
+        } catch (err) {
+          /* mai restare bloccati sul titolo: mostra comunque la
+             personalizzazione */
+          gameState = "customize";
+          document.getElementById("customize").classList.add("show");
+        }
       }
+      /* Click registrato per primo e disegni protetti uno a uno:
+         un errore nello sfondo non deve lasciare la schermata
+         senza personaggio né senza modo di andare avanti */
       titleScreenEl.addEventListener("click", startFromTitle);
-      drawTitleBg();
-      drawTitlePelato();
-      refreshChapterMenu();
+      try { drawTitleBg(); } catch (err) {}
+      try { drawTitlePelato(); } catch (err) {}
+      try { refreshChapterMenu(); } catch (err) {}
 
       /* ============================ HUD ============================ */
       var xpFillEl = document.getElementById("xp-fill");
@@ -11712,6 +11735,7 @@
         updateHud();
       }
       requestAnimationFrame(loop);
+    </script>
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
