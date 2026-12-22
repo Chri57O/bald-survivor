@@ -34,11 +34,11 @@
         } catch (err) {}
       })();
     </script>
-    <link rel="icon" href="data:," />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="Bald Survivor!" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="icon" href="data:," />
     <title>Bald Survivor!</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -743,7 +743,7 @@
     <div id="hud">
       <div id="xp-wrap" role="progressbar" aria-label="Esperienza" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div id="xp-fill"></div>
-        <div id="xp-label">Livello 1 · 0/4</div>
+        <div id="xp-label">Livello 1 · 0/8</div>
       </div>
       <div id="chapter-wrap" role="progressbar" aria-label="Progresso del capitolo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div id="chapter-fill"></div>
@@ -4148,7 +4148,7 @@
       var playerPushX = 0, playerPushY = 0; /* spinta del getto del phon */
       var gameTime = 0, kills = 0;
       var level = 1, xp = 0, pendingLevels = 0;
-      function xpForLevel(l) { return 4 + (l - 1) * 4 + Math.floor(Math.pow(l - 1, 1.5)); }
+      function xpForLevel(l) { return 2 * (4 + (l - 1) * 4 + Math.floor(Math.pow(l - 1, 1.5))); }
       var xpNext = xpForLevel(1);
       var invulnTimer = 0, damageFlash = 0, shake = 0;
       var spawnTimer = 1.2, waveTimer = 150;
