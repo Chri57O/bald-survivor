@@ -4863,21 +4863,21 @@
         goat:     { hp: 34, speed: 48, dmg: 10, r: 15, xp: 3, scale: 2 },   /* capra: raspa e carica a testate */
         icicle:   { hp: 14, speed: 0,  dmg: 16, r: 13, xp: 2, scale: 2 },   /* ghiacciolo: cade con telegrafo a terra */
         bear:     { hp: 34, speed: 46, dmg: 16, r: 17, xp: 3, scale: 2 },   /* Orso polare: mini-boss */
-        yeti:     { hp: 3200, speed: 40, dmg: 22, r: 16, xp: 0, scale: 2 }, /* Yeti: boss finale */
+        yeti:     { hp: 6000, speed: 40, dmg: 22, r: 16, xp: 0, scale: 2 }, /* Yeti: boss finale */
         skeleton: { hp: 13, speed: 70, dmg: 6,  r: 11, xp: 1, scale: 1.7 }, /* scheletro: debole, in gruppo */
         goblin:   { hp: 16, speed: 62, dmg: 6,  r: 11, xp: 2, scale: 1.7 }, /* goblin lanciere: lancia da lontano */
         knight:   { hp: 82, speed: 37, dmg: 11, r: 16, xp: 4, scale: 2 },   /* cavaliere: resistente e lento */
         giant:    { hp: 190, speed: 23, dmg: 13, r: 24, xp: 8, scale: 2.4 },/* gigante: enorme, lentissimo, ma non un muro */
         fireball: { hp: 14, speed: 0,  dmg: 15, r: 13, xp: 2, scale: 2 },   /* palla di fuoco: cade telegrafata */
         megaknight:{ hp: 38, speed: 50, dmg: 15, r: 17, xp: 3, scale: 1.9 },/* Gran Cavaliere: mini-boss che salta */
-        electro:  { hp: 3000, speed: 35, dmg: 20, r: 18, xp: 0, scale: 2 }, /* Gigante Elettrico: boss */
+        electro:  { hp: 6000, speed: 35, dmg: 20, r: 18, xp: 0, scale: 2 }, /* Gigante Elettrico: boss */
         /* Barberia: dopo «abbastanza difficile dopo il mini-boss» era
            stata alleggerita, ma risultava «davvero troppo facile»:
            riportata circa l'80% verso la versione originale, resta
            solo un leggero sollievo nel picco post mini-boss.
-           Pettine a 4:00 circa 194 HP (originale 202, alleggerito
-           161), Palo circa 697 HP (originale 725, alleggerito 617),
-           Rasoio 2900 HP e danno 20 (originale 3000) */
+           Pettine a 4:00 circa 194 HP. Vita mini-boss e boss
+           uniformata in tutti i capitoli: mini-boss 1000 HP fissi
+           allo spawn (override in spawnEnemy), boss 6000 HP. */
         scissors: { hp: 13, speed: 72, dmg: 6,  r: 11, xp: 1, scale: 1.9 }, /* forbici: base, tante, lame che si aprono */
         hair:     { hp: 10, speed: 66, dmg: 5.2,  r: 10, xp: 1, scale: 1.8 }, /* ciocca: debole, striscia, a volte si divide */
         hairlet:  { hp: 5,  speed: 94, dmg: 4, r: 7,  xp: 1, scale: 1.15 },/* ciocchetta: piccola e veloce */
@@ -4886,11 +4886,9 @@
         spray:    { hp: 18, speed: 56, dmg: 5,  r: 12, xp: 3, scale: 1.9 }, /* spruzzino: getti d'acqua, chiazze bagnate */
         clipper:  { hp: 24, speed: 64, dmg: 9.5, r: 13, xp: 4, scale: 1.5 }, /* macchinetta tagliacapelli: vibra e scatta a zigzag, lama in avanti */
         barberpole:{ hp: 39, speed: 48, dmg: 14, r: 15, xp: 3, scale: 1.8 },/* Palo del Barbiere: mini-boss che carica ruotando */
-        shaver:   { hp: 2900, speed: 36, dmg: 20, r: 20, xp: 0, scale: 1.0 }, /* Rasoio a 3 testine: boss finale */
-        /* CSC: difficoltà di partenza come il capitolo 3 nella
-           versione difficile (~80% dell'originale), non alleggerita.
-           Televisore mini-boss come il Palo (39 HP base), Marco boss
-           come il Rasoio (2900 HP, danno 20) */
+        shaver:   { hp: 6000, speed: 36, dmg: 20, r: 20, xp: 0, scale: 1.0 }, /* Rasoio a 3 testine: boss finale */
+        /* CSC: densità allineata ai capitoli 1-2 (vedi update).
+           Televisore mini-boss 1000 HP fissi, Marco boss 6000 HP */
         dumbbell: { hp: 13, speed: 72, dmg: 6,  r: 11, xp: 1, scale: 1.8 }, /* manubrio: base, tanti, saltella */
         card:     { hp: 11, speed: 78, dmg: 5.5, r: 11, xp: 1, scale: 1.7 },/* carta da gioco: vola a zigzag, valore e seme casuali */
         remote:   { hp: 20, speed: 52, dmg: 5,  r: 12, xp: 3, scale: 1.55 },/* telecomando: a distanza, raggi infrarossi telegrafati */
@@ -4898,10 +4896,10 @@
         barbell:  { hp: 92, speed: 32, dmg: 12, r: 18, xp: 5, scale: 1.75 },/* bilanciere panca piana: lento, resistente, carica rotolando */
         ball:     { hp: 14, speed: 0,  dmg: 15, r: 13, xp: 2, scale: 1.8 }, /* pallone: cade dall'alto telegrafato e rimbalza */
         tv:       { hp: 39, speed: 46, dmg: 14, r: 17, xp: 3, scale: 1.15 },/* Televisore: mini-boss che evoca e carica scivolando */
-        marco:    { hp: 2900, speed: 38, dmg: 20, r: 19, xp: 0, scale: 0.95 }, /* Marco: boss in felpa arancione */
-        /* Fornaio, capitolo finale: come il CSC o appena più tosto.
-           Ciao dimmi! mini-boss poco sopra il Televisore (42 HP base),
-           Vecchia Bastarda boss a 3100 HP e danno 21 */
+        marco:    { hp: 6000, speed: 38, dmg: 20, r: 19, xp: 0, scale: 0.95 }, /* Marco: boss in felpa arancione */
+        /* Fornaio, capitolo finale: densità allineata ai capitoli
+           1-2. Ciao dimmi! mini-boss 1000 HP fissi, Vecchia
+           Bastarda boss 6000 HP e danno 21 */
         pizzetta: { hp: 14, speed: 74, dmg: 6,  r: 11, xp: 1, scale: 1.55 }, /* pizzetta: base, tante, saltella */
         brioche:  { hp: 16, speed: 88, dmg: 6.5, r: 11, xp: 2, scale: 1.5 },/* brioche a cornetto: veloce a zigzag */
         focaccia: { hp: 40, speed: 48, dmg: 10, r: 16, xp: 3, scale: 1.65 }, /* focaccia rotonda: rotola, scia d'olio */
@@ -4909,7 +4907,7 @@
         focacciaRect:{ hp: 105, speed: 32, dmg: 12.5, r: 18, xp: 5, scale: 1.5 }, /* focaccia farcita: lenta e corazzata, si apre in due */
         focacciaHalf:{ hp: 22, speed: 58, dmg: 8, r: 12, xp: 2, scale: 1.55 }, /* metà focaccia farcita */
         baker:    { hp: 42, speed: 52, dmg: 14, r: 16, xp: 3, scale: 0.82 },/* Ciao dimmi!: mini-boss, cibo e fascio CIAO DIMMI! */
-        vecchia:  { hp: 3100, speed: 40, dmg: 21, r: 19, xp: 0, scale: 0.78 } /* Vecchia Bastarda: boss coi registratori */
+        vecchia:  { hp: 6000, speed: 40, dmg: 21, r: 19, xp: 0, scale: 0.78 } /* Vecchia Bastarda: boss coi registratori */
       };
 
       /* Zona di neve profonda: rallenta il personaggio finché ci sta
@@ -5123,7 +5121,10 @@
                 y: clamp(player.y + Math.sin(iang) * irad, 56, WORLD_H - 56) };
         }
         if (currentChapter === 4 || currentChapter === 5) p = cscSafePos(p.x, p.y);
-        var hp = isBoss ? base.hp : base.hp * hpMul * (elite ? 11 : 1);
+        /* Vita uniformata: boss 6000 HP (base.hp), mini-boss
+           (elite non boss) esattamente 1000 HP allo spawn, senza
+           scaling col tempo; danno, velocità e taglia invariati */
+        var hp = isBoss ? base.hp : elite ? 1000 : base.hp * hpMul;
         var sizeMul = isBoss ? (currentChapter >= 2 ? 3 : 3.4)
                     : elite ? 2.3 : 1;
         enemies.push({
@@ -5402,7 +5403,7 @@
         }
         /* la ciocca a volte si sparpaglia in due ciocchette veloci
            (42%, quasi l'originale 45%; alleggerito era 30%) */
-        if (e.type === "hair" && Math.random() < 0.42 && enemies.length < 60) {
+        if (e.type === "hair" && Math.random() < 0.42 && enemies.length < 130) {
           for (var hl = 0; hl < 2; hl++) {
             var hAng = Math.random() * Math.PI * 2;
             spawnEnemy("hairlet", false, {
@@ -5412,7 +5413,7 @@
           }
         }
         /* la focaccia farcita si apre in due metà più deboli */
-        if (e.type === "focacciaRect" && enemies.length < 60) {
+        if (e.type === "focacciaRect" && enemies.length < 130) {
           for (var fh = 0; fh < 2; fh++) {
             var fhAng = Math.random() * Math.PI * 2;
             var fhX = clamp(e.x + Math.cos(fhAng) * 26, BAK_X + 40, BAK_X + BAK_W - 40);
@@ -9772,27 +9773,24 @@
         }
 
         /* Orde: più fitte prima del boss, diradate durante lo scontro.
-           Barberia riportata verso la versione originale difficile
-           (l'alleggerimento era eccessivo: «davvero troppo facile»),
-           con solo un leggero sollievo nel picco post mini-boss:
-           - inizio esattamente come l'originale;
-           - mentre il Palo del Barbiere è vivo spawn comuni ogni
-             ~2,2s (alleggerito 3,9s), niente coppie di forbici,
-             tetto 32 contemporanei;
-           - dopo il 2:00 intervallo appena +7% rispetto
-             all'originale (alleggerito +31%), terzo nemico per
-             gruppo da 2:32 graduale, coppie di forbici 50%
-             (originale 55%, alleggerito 35%), tetto 46;
-           - durante il boss Rasoio rinforzi ogni 4,3s, tetto 24.
+           Capitoli 3-5 allineati alla densità dei capitoli 1-2
+           (feedback: difficoltà bassa): stessa curva intervallo del
+           capitolo 2 (1,82s -> 0,88s a 5:00), stessi gruppi
+           crescenti (1, poi 2 da 1:15, terzo graduale da 2:30),
+           tetto 130 contemporanei come capitoli 1-2 (mappe 3-5
+           grandi quanto o più dell'arena: 980x1040, 1105x1030,
+           1240x1150 contro 660x1220), nessuno sconto spawn col
+           mini-boss vivo (via intervallo 2,2s, tetto ridotto,
+           niente coppie e ondate rimandate), ondate da 12 come la
+           prima ondata ad anello del capitolo 1, rinforzi durante
+           il boss ogni 4,0s con tetto 28 come il capitolo 2.
+           Sblocchi tipi, tetti per tipo e statistiche invariati.
            Capitoli 1-2 invariati */
-        var poleAlive = currentChapter >= 3 && currentBoss && !currentBoss.dead &&
-                        (currentBoss.type === "barberpole" || currentBoss.type === "tv" ||
-                         currentBoss.type === "baker");
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           if (bossSpawned) {
-            spawnTimer = currentChapter >= 3 ? 4.3 : currentChapter === 2 ? 4.0 : 3.6;
-            if (enemies.length < (currentChapter >= 3 ? 24 : currentChapter === 2 ? 28 : 40)) {
+            spawnTimer = currentChapter >= 2 ? 4.0 : 3.6;
+            if (enemies.length < (currentChapter >= 2 ? 28 : 40)) {
               spawnEnemy(pickEnemyType(), false);
             }
           } else {
@@ -9805,33 +9803,23 @@
                probabilistico e graduale tra 2:30 e 3:50 invece che di
                colpo. In più scheletri e cavaliere hanno qualche HP in
                più. Capitolo 1 invariato. */
-            if (currentChapter >= 3) {
-              spawnTimer = poleAlive ? 2.2
-                         : gameTime < MINI_BOSS_AT
-                           ? clamp(1.82 - gameTime * 0.0031, 0.88, 1.82)
-                           : clamp(1.82 - gameTime * 0.0031, 0.88, 1.82) * 1.07;
-            } else if (currentChapter === 2) {
+            if (currentChapter >= 2) {
               spawnTimer = clamp(1.82 - gameTime * 0.0031, 0.88, 1.82);
             } else {
               spawnTimer = clamp(1.9 - gameTime * 0.004, 0.55, 1.9) * (denser ? 0.55 : 1);
             }
             var batch;
-            if (currentChapter >= 3) {
-              batch = poleAlive || gameTime < 75 ? 1 : 2;
-              if (!poleAlive && gameTime > 152 &&
-                  Math.random() < Math.min(1, (gameTime - 152) / 80)) batch = 3;
-            } else if (currentChapter === 2) {
+            if (currentChapter >= 2) {
               batch = gameTime < 75 ? 1 : 2;
               if (gameTime > 150 && Math.random() < Math.min(1, (gameTime - 150) / 80)) batch = 3;
             } else {
               batch = Math.min(3, 1 + Math.floor(gameTime / 75)) + (denser ? 1 : 0);
             }
-            var enemyCap = currentChapter >= 3
-              ? (poleAlive ? 32 : gameTime >= MINI_BOSS_AT ? 46 : 48) : 130;
+            var enemyCap = 130;
             for (var bIdx = 0; bIdx < batch && enemies.length < enemyCap; bIdx++) {
               var picked = pickEnemyType();
               var spawned = spawnEnemy(picked, false);
-              if (currentChapter === 3 && !poleAlive && picked === "scissors" &&
+              if (currentChapter === 3 && picked === "scissors" &&
                   Math.random() < (gameTime >= MINI_BOSS_AT ? 0.5 : 0.55) &&
                   enemies.length < enemyCap) {
                 /* forbici spesso in coppia, dallo stesso lato della stanza */
@@ -9839,7 +9827,7 @@
                                 y: clamp(spawned.y + rnd(-36, 36), BY + 140, BY + BH - 40) };
                 if (!barberRectHit(pairPos.x, pairPos.y, 16)) spawnEnemy("scissors", false, pairPos);
               }
-              if (currentChapter === 4 && !poleAlive && picked === "dumbbell" &&
+              if (currentChapter === 4 && picked === "dumbbell" &&
                   Math.random() < (gameTime >= MINI_BOSS_AT ? 0.5 : 0.55) &&
                   enemies.length < enemyCap) {
                 /* manubri spesso in coppia, dallo stesso ingresso */
@@ -9847,7 +9835,7 @@
                                  y: clamp(spawned.y + rnd(-36, 36), CSC_Y + 40, CSC_Y + CSC_H - 40) };
                 if (!cscRectHit(pairPos4.x, pairPos4.y, 16)) spawnEnemy("dumbbell", false, pairPos4);
               }
-              if (currentChapter === 5 && !poleAlive && picked === "pizzetta" &&
+              if (currentChapter === 5 && picked === "pizzetta" &&
                   Math.random() < (gameTime >= MINI_BOSS_AT ? 0.5 : 0.55) &&
                   enemies.length < enemyCap) {
                 /* pizzette spesso in coppia, dallo stesso ingresso */
@@ -9880,40 +9868,28 @@
           waveTimer = 55;
           if (gameTime < 125 || gameTime >= WARN_AT) { /* ondate solo nella fase centrale */ }
           else if (currentChapter === 5) {
-            if (poleAlive) {
-              waveTimer = 14;
-            } else {
-              /* ondata da strada e ingressi: 7 nemici, come al CSC */
-              for (var cw5 = 0; cw5 < 7 && enemies.length < 44; cw5++) {
-                spawnEnemy(cw5 % 3 === 2 ? "brioche" : "pizzetta", false, bakerySpawnPos());
-              }
-              beep(196, 0.2, "square", 0.04, 147);
+            /* ondata da strada e ingressi: 12 nemici, anche col
+               mini-boss vivo, tetto 150 come capitoli 1-2 */
+            for (var cw5 = 0; cw5 < 12 && enemies.length < 150; cw5++) {
+              spawnEnemy(cw5 % 3 === 2 ? "brioche" : "pizzetta", false, bakerySpawnPos());
             }
+            beep(196, 0.2, "square", 0.04, 147);
           }
           else if (currentChapter === 4) {
-            if (poleAlive) {
-              waveTimer = 14;
-            } else {
-              /* ondata da cancelli e lati: 7 nemici, come in barberia */
-              for (var cw4 = 0; cw4 < 7 && enemies.length < 44; cw4++) {
-                spawnEnemy(cw4 % 3 === 2 ? "card" : "dumbbell", false, cscSpawnPos());
-              }
-              beep(196, 0.2, "square", 0.04, 147);
+            /* ondata da cancelli e lati: 12 nemici, anche col
+               mini-boss vivo, tetto 150 come capitoli 1-2 */
+            for (var cw4 = 0; cw4 < 12 && enemies.length < 150; cw4++) {
+              spawnEnemy(cw4 % 3 === 2 ? "card" : "dumbbell", false, cscSpawnPos());
             }
+            beep(196, 0.2, "square", 0.04, 147);
           }
           else if (currentChapter === 3) {
-            if (poleAlive) {
-              /* niente ondata mentre il mini-boss è vivo: rimandata,
-                 così non si somma allo scontro col Palo */
-              waveTimer = 14;
-            } else {
-              /* ondata da porta e specchi: 7 nemici (originale 8,
-                 alleggerito 5), mai oltre 44 in stanza */
-              for (var bw3 = 0; bw3 < 7 && enemies.length < 44; bw3++) {
-                spawnEnemy(bw3 % 3 === 2 ? "hair" : "scissors", false, barberSpawnPos());
-              }
-              beep(196, 0.2, "square", 0.04, 147);
+            /* ondata da porta e specchi: 12 nemici, anche col
+               mini-boss vivo, tetto 150 come capitoli 1-2 */
+            for (var bw3 = 0; bw3 < 12 && enemies.length < 150; bw3++) {
+              spawnEnemy(bw3 % 3 === 2 ? "hair" : "scissors", false, barberSpawnPos());
             }
+            beep(196, 0.2, "square", 0.04, 147);
           }
           else if (currentChapter === 2) {
             /* ondata divisa: 4 scheletri dalle torri rosse e 4 dal
@@ -10278,7 +10254,7 @@
                 e2.bossState = "windup"; e2.bossTimer = 0.7;
                 e2.chargeDx = dirX; e2.chargeDy = dirY;
                 beep(660, 0.18, "sawtooth", 0.04, 990);
-              } else if (e2.summonCd <= 0 && enemies.length < 40) {
+              } else if (e2.summonCd <= 0 && enemies.length < 70) {
                 e2.summonCd = e2.enraged ? 8 : 10.5;
                 var toolTypes = ["scissors", "hair", "clipper"];
                 for (var bt = 0; bt < 3; bt++) {
@@ -10378,7 +10354,7 @@
                 e2.bossState = "windup"; e2.bossTimer = 0.7;
                 e2.chargeDx = dirX; e2.chargeDy = dirY;
                 beep(330, 0.18, "square", 0.045, 262);
-              } else if (e2.summonCd <= 0 && enemies.length < 40) {
+              } else if (e2.summonCd <= 0 && enemies.length < 70) {
                 e2.summonCd = e2.enraged ? 8 : 10.5;
                 var summonTypes = ["pizza", "pizza", "card"];
                 for (var ms = 0; ms < 3; ms++) {
@@ -10467,7 +10443,7 @@
                   });
                 }
               }
-            } else if (e2.summonCd <= 0 && enemies.length < 40) {
+            } else if (e2.summonCd <= 0 && enemies.length < 70) {
               e2.summonCd = e2.enraged ? 8 : 10.5;
               var vecchiaTypes = ["pizzetta", "brioche", "ciambella"];
               for (var vs = 0; vs < 3; vs++) {
@@ -10636,9 +10612,9 @@
                 e2.state = "windup"; e2.stateTimer = 0.6;
                 e2.chargeDx = dirX; e2.chargeDy = dirY;
                 beep(330, 0.18, "square", 0.045, 262);
-              } else if (e2.summonCd <= 0 && enemies.length < 40) {
-                /* evocazioni quasi originali: 3 forbici ogni 8s
-                   (originale 3 ogni 6,5s, alleggerito 2 ogni 9,5s) */
+              } else if (e2.summonCd <= 0 && enemies.length < 70) {
+                /* evocazioni: 3 forbici ogni 8s, tetto 70 come
+                   le evocazioni boss del capitolo 2 */
                 e2.summonCd = 8;
                 for (var ps = 0; ps < 3; ps++) {
                   var pAng = (ps / 3) * Math.PI * 2 + Math.random() * 0.6;
@@ -10793,7 +10769,7 @@
                 e2.state = "windup"; e2.stateTimer = 0.6;
                 e2.chargeDx = dirX; e2.chargeDy = dirY;
                 beep(330, 0.18, "square", 0.045, 262);
-              } else if (e2.summonCd <= 0 && enemies.length < 40) {
+              } else if (e2.summonCd <= 0 && enemies.length < 70) {
                 e2.summonCd = 8;
                 var tvTypes = ["remote", "card", "card"];
                 for (var ts2 = 0; ts2 < 3; ts2++) {
