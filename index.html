@@ -1121,6 +1121,10 @@
         <h2 id="changelog-title">Changelog</h2>
         <div class="changelog-scroll" id="changelog-scroll" tabindex="0" aria-label="Novità degli aggiornamenti">
           <div class="changelog-entry">
+            <h3 class="changelog-date">24/12/26</h3>
+            <p>- aggiunto il colpo critico</p>
+          </div>
+          <div class="changelog-entry">
             <h3 class="changelog-date">23/12/26</h3>
             <p>- aggiunti 2 nuovi capitoli</p>
             <p>- difficoltà aumentata</p>
@@ -6857,9 +6861,10 @@
         }
       }
 
-      function addFloater(x, y, text, color) {
+      function addFloater(x, y, text, color, big) {
         if (floaters.length > 40) floaters.shift();
-        floaters.push({ x: x + rnd(-6, 6), y: y, text: text, color: color, life: 0.8 });
+        floaters.push({ x: x + rnd(-6, 6), y: y, text: text, color: color,
+                        big: !!big, life: big ? 0.95 : 0.8 });
       }
 
       function burstColorsFor(type) {
@@ -7003,8 +7008,17 @@
         }
       }
 
+      /* Colpo critico: 5% di probabilità per colpo, danno doppio,
+         numero rosso e più grande. Vale per raggi, rasoi, fulmine,
+         flash, pizzichi del granchio e goccia del pellicano: ogni
+         nemico colpito tira separatamente, perché il tiro è qui
+         dentro. La bruciatura passa con quiet=true e non critica. */
+      var CRIT_CHANCE = 0.05, CRIT_MUL = 2;
+
       function damageEnemy(e, dmg, dirX, dirY, kbMul, quiet) {
         if (e.dead || gameState === "bossdown" || gameState === "victory") return;
+        var crit = !quiet && Math.random() < CRIT_CHANCE;
+        if (crit) dmg *= CRIT_MUL;
         e.hp -= dmg;
         if (!quiet) e.flash = 0.13;
         /* il pupazzo è un muro: quasi non si sposta quando viene colpito */
@@ -7017,7 +7031,9 @@
                   : e.type === "knight" ? 0.35
                   : (e.type === "icicle" || e.type === "fireball" || e.type === "ball") ? 0.1 : 1) * (kbMul || 1);
         e.kx += dirX * kb; e.ky += dirY * kb;
-        if (!quiet) addFloater(e.x, e.y - e.r - 16 - (e.fly || 0) * 0.5, String(Math.round(dmg)), "#fff3c4");
+        if (!quiet) addFloater(e.x, e.y - e.r - 16 - (e.fly || 0) * 0.5,
+                               String(Math.round(dmg)),
+                               crit ? "#ff2d2d" : "#fff3c4", crit);
         var now = performance.now();
         if (!quiet && now - lastHitSound > 70) {
           lastHitSound = now;
@@ -12758,8 +12774,10 @@
 
       function drawFloaters() {
         ctx.textAlign = "center";
-        ctx.font = "800 13px ui-rounded, 'Segoe UI', system-ui, sans-serif";
         floaters.forEach(function (f) {
+          /* critico: numero più grande degli altri danni */
+          ctx.font = (f.big ? "900 21px" : "800 13px") +
+                     " ui-rounded, 'Segoe UI', system-ui, sans-serif";
           ctx.globalAlpha = clamp(f.life / 0.8, 0, 1);
           ctx.fillStyle = "rgba(16,32,14,0.8)";
           ctx.fillText(f.text, f.x + 1, f.y + 1);
