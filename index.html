@@ -515,6 +515,50 @@
         min-height: 62px; font-size: 21px;
         box-shadow: 0 10px 26px rgba(10, 30, 16, 0.45);
       }
+      /* Sfondo persistente del menu: montagna soleggiata col
+         pelato che gira sull'erba sparando laser, in un livello
+         fisso dietro menu principale, capitoli, personalizza e
+         opzioni/changelog. Le schermate sopra sono trasparenti
+         e i pannelli semitrasparenti, così la scena resta
+         visibile e animata senza perdere leggibilità */
+      #menu-scene {
+        position: fixed; top: 0; left: 0; z-index: 18;
+        width: 100vw; height: 100vh; height: 100lvh; height: var(--app-height, 100lvh);
+        display: none; overflow: hidden; pointer-events: none;
+        background: linear-gradient(180deg, #4db8e8 0%, #aee3ff 55%, #7ec850 100%);
+      }
+      #menu-scene.show { display: block; }
+      #main-menu, #menu, #options, #changelog, #customize { background: transparent; }
+      /* Capitoli: pannello scuro semitrasparente dietro titolo e card */
+      #menu .panel {
+        background: rgba(16, 26, 36, 0.46);
+        border: 2px solid rgba(255,255,255,0.28);
+        border-radius: 22px;
+        padding: 18px 16px 20px;
+        box-shadow: 0 14px 34px rgba(10, 30, 16, 0.35);
+      }
+      #chapters-back { background: rgba(16, 26, 36, 0.45); }
+      .chapter-thumb { opacity: 0.94; }
+      .chapter-card { background: linear-gradient(180deg, rgba(255,248,230,0.90), rgba(255,231,174,0.90)); }
+      .chapter-card.arena { background: linear-gradient(180deg, rgba(44,62,99,0.90), rgba(29,42,71,0.90)); }
+      .chapter-card.barber { background: linear-gradient(180deg, rgba(58,42,34,0.90), rgba(36,26,20,0.90)); }
+      .chapter-card.csc { background: linear-gradient(180deg, rgba(46,125,67,0.90), rgba(29,92,48,0.90)); }
+      .chapter-card.bakery { background: linear-gradient(180deg, rgba(142,43,30,0.90), rgba(92,26,18,0.90)); }
+      .chapter-card.goldbet { background: linear-gradient(180deg, rgba(18,58,122,0.90), rgba(10,31,69,0.90)); }
+      .chapter-card.cinema { background: linear-gradient(180deg, rgba(58,15,30,0.90), rgba(22,8,18,0.90)); }
+      .chapter-card.locked { background: linear-gradient(180deg, rgba(215,221,226,0.90), rgba(174,185,194,0.90)); }
+      .chapter-card.coming-soon { background: linear-gradient(180deg, rgba(43,52,66,0.90), rgba(23,30,41,0.90)); }
+      /* Opzioni e Changelog: carta crema semitrasparente */
+      #options .panel, #changelog .panel {
+        background: linear-gradient(180deg, rgba(255,248,230,0.90), rgba(255,231,174,0.90));
+      }
+      /* Personalizza: testata e sezioni già semitrasparenti;
+         testata un filo più scura per leggere sopra il cielo */
+      .customize-head { background: rgba(16, 26, 36, 0.64); }
+      #outfit-preview {
+        background: linear-gradient(180deg, rgba(174,227,255,0.94) 0%, rgba(223,243,255,0.94) 55%,
+                                    rgba(126,200,80,0.94) 56%, rgba(93,168,67,0.94) 100%);
+      }
       .menu-actions { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
       .menu-actions .big-btn {
         width: 100%; min-height: 56px; padding: 13px 18px; font-size: 19px;
@@ -949,6 +993,13 @@
       </div>
     </div>
 
+    <!-- Sfondo animato condiviso dalle schermate del menu:
+         resta visibile dietro capitoli, personalizza e opzioni -->
+    <div id="menu-scene" aria-hidden="true">
+      <canvas id="main-menu-bg" aria-hidden="true"></canvas>
+      <canvas id="main-menu-anim" aria-hidden="true"></canvas>
+    </div>
+
     <div id="menu" class="overlay" role="dialog" aria-modal="true" aria-labelledby="menu-title">
       <div class="panel">
         <h2 id="menu-title">Scegli il capitolo</h2>
@@ -998,8 +1049,6 @@
 
     <div id="main-menu" class="overlay" role="dialog" aria-modal="true" aria-labelledby="main-menu-title">
       <div class="panel">
-        <canvas id="main-menu-bg" aria-hidden="true"></canvas>
-        <canvas id="main-menu-anim" aria-hidden="true"></canvas>
         <div class="main-menu-content">
           <h2 id="main-menu-title">Menu principale</h2>
           <div class="menu-actions">
@@ -6927,6 +6976,7 @@
 
       function gameOver() {
         resetStick();
+        hideMenuScene();
         gameState = "gameover";
         spawnBurst(player.x, player.y - 18, ["#ffd94d", "#ffffff", "#e4572e"], 36);
         document.getElementById("go-time").textContent = formatTime(gameTime);
@@ -6941,6 +6991,7 @@
       function victory() {
         if (gameState === "victory") return; /* vittoria registrata una sola volta */
         resetStick();
+        hideMenuScene();
         gameState = "victory";
         enemyShots = []; snowZones = []; strikes = []; registers = []; pelicanDrops = [];
         var winBurst = bossDeath ? bossDeathCenter(bossDeath.e) : { x: player.x, y: player.y - 30 };
@@ -7232,7 +7283,7 @@
         refreshChapterMenu();
         document.getElementById("menu").classList.add("show");
         document.getElementById("main-menu").classList.remove("show");
-        stopMainMenuAnim();
+        showMenuScene(); /* lo sfondo col pelato resta anche nei capitoli */
         document.getElementById("options").classList.remove("show");
         document.getElementById("changelog").classList.remove("show");
         document.getElementById("customize").classList.remove("show");
@@ -7261,13 +7312,13 @@
         refreshOutfitUI();
         drawOutfitPreviews();
         document.getElementById("main-menu").classList.add("show");
-        startMainMenuAnim();
+        showMenuScene();
         document.getElementById(focusId || "main-chapters").focus({ preventScroll: true });
       }
       function showOptions(focusId) {
         gameState = "options";
         document.getElementById("main-menu").classList.remove("show");
-        stopMainMenuAnim();
+        showMenuScene(); /* lo sfondo col pelato resta anche nelle opzioni */
         document.getElementById("changelog").classList.remove("show");
         updateSoundBtn();
         document.getElementById("options").classList.add("show");
@@ -7275,6 +7326,7 @@
       }
       function showChangelog() {
         gameState = "changelog";
+        showMenuScene(); /* lo sfondo col pelato resta anche nel changelog */
         document.getElementById("options").classList.remove("show");
         document.getElementById("changelog-scroll").scrollTop = 0;
         document.getElementById("changelog").classList.add("show");
@@ -7325,6 +7377,7 @@
         else { player.x = WORLD_W / 2; player.y = WORLD_H / 2; }
         player.dir = "down"; player.form = "human"; player.altitude = 0;
         formTimer = 0; shampooTimer = 0;
+        hideMenuScene(); /* in partita lo sfondo del menu si ferma */
         document.getElementById("gameover").classList.remove("show");
         document.getElementById("victory").classList.remove("show");
         document.getElementById("menu").classList.remove("show");
@@ -7656,6 +7709,7 @@
         FORM_SPRITES.human = SPRITES;
         refreshOutfitUI();
         drawOutfitPreviews();
+        refreshMenuSceneOutfit(); /* il pelato sullo sfondo cambia outfit subito */
       }
       (function buildOutfitUI() {
         var wrap = document.getElementById("outfit-sections");
@@ -7715,7 +7769,7 @@
         gameState = "customize";
         document.getElementById("title-screen").classList.remove("show");
         document.getElementById("main-menu").classList.remove("show");
-        stopMainMenuAnim();
+        showMenuScene(); /* lo sfondo col pelato resta anche in personalizzazione */
         document.getElementById("options").classList.remove("show");
         document.getElementById("changelog").classList.remove("show");
         document.getElementById("menu").classList.remove("show");
@@ -7740,6 +7794,7 @@
           showMainMenu("main-customize");
           return;
         }
+        hideMenuScene(); /* si torna a fine partita: niente scena del menu */
         gameState = customizeReturn;
         document.getElementById(customizeReturn).classList.add("show");
         var focusId = customizeReturn === "gameover" ? "go-customize" : "win-customize";
@@ -7992,9 +8047,12 @@
          dalla pelata, più piccolo lontano e più grande vicino.
          Lo sprite è
          quello dell'outfit salvato (SPRITES viene ricostruito a
-         ogni cambio in personalizzazione, quindi tornando al
-         menu il pelato ha già il nuovo outfit). L'animazione
-         gira solo mentre il menu è visibile e il canvas non
+         ogni cambio in personalizzazione, quindi il pelato sullo
+         sfondo cambia outfit in tempo reale). La scena vive in
+         #menu-scene, dietro tutte le schermate del menu
+         (principale, capitoli, personalizza, opzioni/changelog)
+         e l'animazione continua navigando tra loro; si ferma
+         solo in partita e sulla schermata titolo. Il canvas non
          intercetta i tocchi: i pulsanti restano sempre liberi */
       var mainMenuAnimId = null, mainMenuAnimLast = 0;
       var mainMenuHero = null, mainMenuLasers = [], mainMenuSparkles = [];
@@ -8365,7 +8423,7 @@
         g.globalAlpha = 1;
       }
       function mainMenuAnimFrame(ts) {
-        if (!document.getElementById("main-menu").classList.contains("show")) {
+        if (!document.getElementById("menu-scene").classList.contains("show")) {
           mainMenuAnimId = null;
           return;
         }
@@ -8375,13 +8433,14 @@
         mainMenuAnimId = requestAnimationFrame(mainMenuAnimFrame);
       }
       function startMainMenuAnim() {
-        mainMenuAnimW = 0; mainMenuAnimH = 0; /* ridisegna sfondo e misure */
+        /* già in moto: navigando tra le schermate del menu
+           l'animazione continua senza riavviarsi né saltare */
+        if (mainMenuAnimId !== null) return;
         if (window.matchMedia &&
             window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
           stepMainMenuAnim(0); /* pelato fermo, niente laser */
           return;
         }
-        if (mainMenuAnimId !== null) return;
         mainMenuAnimLast = 0;
         mainMenuAnimId = requestAnimationFrame(mainMenuAnimFrame);
       }
@@ -8392,6 +8451,27 @@
         }
         mainMenuLasers = [];
         mainMenuSparkles = [];
+      }
+      /* Scena di sfondo condivisa da menu principale, capitoli,
+         personalizzazione e opzioni/changelog: si mostra e si
+         anima entrando in una di queste schermate, si nasconde
+         e si ferma solo in partita e sulla schermata titolo */
+      function showMenuScene() {
+        document.getElementById("menu-scene").classList.add("show");
+        startMainMenuAnim();
+      }
+      function hideMenuScene() {
+        document.getElementById("menu-scene").classList.remove("show");
+        stopMainMenuAnim();
+      }
+      function refreshMenuSceneOutfit() {
+        /* outfit cambiato in personalizzazione: se l'animazione
+           gira, il prossimo frame usa già i nuovi sprite; se è
+           ferma (movimento ridotto) ridisegna il pelato fermo */
+        if (mainMenuAnimId === null &&
+            document.getElementById("menu-scene").classList.contains("show")) {
+          stepMainMenuAnim(0);
+        }
       }
 
       /* Android: in web app installata (display standalone) la
@@ -8444,6 +8524,7 @@
           /* mai restare bloccati sul titolo: mostra comunque il
              menu principale */
           gameState = "mainmenu";
+          document.getElementById("menu-scene").classList.add("show");
           document.getElementById("main-menu").classList.add("show");
         }
       }
@@ -8661,7 +8742,13 @@
         scale = clamp(Math.min(viewW / 380, viewH / 520), 0.9, 1.8) * dpr;
         ctx.imageSmoothingEnabled = false;
         if (gameState === "title") drawTitleBg();
-        if (gameState === "mainmenu") startMainMenuAnim();
+        /* scena del menu visibile (qualsiasi schermata): a
+           movimento ridotto ridisegna il pelato fermo alle
+           nuove misure; se l'animazione gira, il prossimo
+           frame si adatta da solo */
+        if (document.getElementById("menu-scene").classList.contains("show")) {
+          startMainMenuAnim();
+        }
       }
       window.addEventListener("resize", resize);
       window.addEventListener("orientationchange", resize);
