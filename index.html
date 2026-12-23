@@ -916,8 +916,7 @@
 
     <div id="gameover" class="overlay" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
       <div class="panel">
-        <h2 id="gameover-title">Sei stato pelatilizzato!</h2>
-        <p id="go-desc">La tormenta ha vinto questa volta. La pelata si vendicherà.</p>
+        <h2 id="gameover-title">Sei stato pelatizzato!</h2>
         <div id="go-stats">
           <div class="go-stat"><b id="go-time">0:00</b><span>Sopravvivenza</span></div>
           <div class="go-stat"><b id="go-level">1</b><span>Livello</span></div>
@@ -6918,19 +6917,6 @@
         resetStick();
         gameState = "gameover";
         spawnBurst(player.x, player.y - 18, ["#ffd94d", "#ffffff", "#e4572e"], 36);
-        document.getElementById("go-desc").textContent = currentChapter === 7
-          ? "La sala ti ha inghiottito tra le poltrone. La pelata si vendicherà alla prossima proiezione."
-          : currentChapter === 6
-          ? "Romolo ti ha seminato alla Goldbet. La pelata si vendicherà tra schedine e gratta e vinci."
-          : currentChapter === 5
-          ? "La Vecchia Bastarda ti ha seppellito di registratori di cassa. La pelata si vendicherà in via Monte Generoso."
-          : currentChapter === 4
-          ? "Marco ti ha messo al tappeto al CSC. La pelata si vendicherà sotto il sole di Carbonate."
-          : currentChapter === 3
-          ? "Il Rasoio a 3 testine ti ha rasato a zero. La pelata si vendicherà tra le poltrone."
-          : currentChapter === 2
-          ? "Le torri rosse hanno vinto questa volta. La pelata si vendicherà in arena."
-          : "La tormenta ha vinto questa volta. La pelata si vendicherà.";
         document.getElementById("go-time").textContent = formatTime(gameTime);
         document.getElementById("go-level").textContent = level;
         document.getElementById("go-kills").textContent = kills;
