@@ -7881,6 +7881,47 @@
         var sprite = SPRITES.down[0];
         g.drawImage(sprite, 0, 0, c.width, c.height);
       }
+      /* Abeti ai lati dello sfondo: stessa lista (stesso seme)
+         per disegnarli e per farli aggirare al pelato del menu,
+         che così non li attraversa più. Coordinate nello spazio
+         del canvas di sfondo (un terzo dello schermo) */
+      function titlePines(w, h, sunny) {
+        var groundY = sunny ? h * 0.62 : h * 0.84;
+        var pr = mulberry32(1357), list = [];
+        for (var pi = 0; pi < 9; pi++) {
+          var side = pi % 2 === 0 ? pr() * w * 0.20 : w - pr() * w * 0.20;
+          var pineY = groundY + 6 + pr() * (h - groundY - 4);
+          /* di giorno gli abeti seguono la prospettiva del pascolo:
+             piccoli all'orizzonte, grandi in primo piano */
+          var pineScale = sunny
+            ? 0.45 + ((pineY - groundY) / Math.max(1, h - groundY)) * 0.95 + pr() * 0.2
+            : 0.7 + pr() * 0.9;
+          list.push({
+            x: side, y: pineY, s: pineScale,
+            color: sunny ? (pi % 3 === 0 ? "#256b38" : "#2e7d43")
+                         : (pi % 3 === 0 ? "#1d3a2a" : "#234631")
+          });
+        }
+        return list;
+      }
+      function drawTitlePine(g, x, baseY, s, color, sunny) {
+        g.fillStyle = "#3a2a1c";
+        g.fillRect(x - 1.5 * s, baseY - 7 * s, 3 * s, 7 * s);
+        g.fillStyle = color;
+        for (var tier = 0; tier < 3; tier++) {
+          var tw = (17 - tier * 4.5) * s, ty = baseY - (6 + tier * 9) * s;
+          g.beginPath();
+          g.moveTo(x - tw / 2, ty);
+          g.lineTo(x, ty - 13 * s);
+          g.lineTo(x + tw / 2, ty);
+          g.closePath();
+          g.fill();
+        }
+        if (!sunny) {
+          g.fillStyle = "rgba(238,246,250,0.9)";
+          g.fillRect(x - 2.4 * s, baseY - 35 * s, 4.8 * s, 2.4 * s);
+        }
+      }
       /* Sfondo pixel: montagna con vette innevate, abeti e
          pascolo. Di notte con luna e stelle per la schermata
          iniziale; soleggiato, con sole e nuvole, per il menu
@@ -8040,37 +8081,9 @@
           }
         }
         /* abeti ai lati */
-        function pine(x, baseY, s, color) {
-          g.fillStyle = "#3a2a1c";
-          g.fillRect(x - 1.5 * s, baseY - 7 * s, 3 * s, 7 * s);
-          g.fillStyle = color;
-          for (var tier = 0; tier < 3; tier++) {
-            var tw = (17 - tier * 4.5) * s, ty = baseY - (6 + tier * 9) * s;
-            g.beginPath();
-            g.moveTo(x - tw / 2, ty);
-            g.lineTo(x, ty - 13 * s);
-            g.lineTo(x + tw / 2, ty);
-            g.closePath();
-            g.fill();
-          }
-          if (!sunny) {
-            g.fillStyle = "rgba(238,246,250,0.9)";
-            g.fillRect(x - 2.4 * s, baseY - 35 * s, 4.8 * s, 2.4 * s);
-          }
-        }
-        var pr = mulberry32(1357);
-        for (var pi = 0; pi < 9; pi++) {
-          var side = pi % 2 === 0 ? pr() * w * 0.20 : w - pr() * w * 0.20;
-          var pineY = groundY + 6 + pr() * (h - groundY - 4);
-          /* di giorno gli abeti seguono la prospettiva del pascolo:
-             piccoli all'orizzonte, grandi in primo piano */
-          var pineScale = sunny
-            ? 0.45 + ((pineY - groundY) / Math.max(1, h - groundY)) * 0.95 + pr() * 0.2
-            : 0.7 + pr() * 0.9;
-          pine(side, pineY, pineScale,
-               sunny ? (pi % 3 === 0 ? "#256b38" : "#2e7d43")
-                     : (pi % 3 === 0 ? "#1d3a2a" : "#234631"));
-        }
+        titlePines(w, h, sunny).forEach(function (t) {
+          drawTitlePine(g, t.x, t.y, t.s, t.color, sunny);
+        });
         /* alone caldo dietro al personaggio, come luce della pelata
            (di giorno sul pascolo, dove gira il pelato del menu) */
         var glowY = sunny ? h * 0.80 : h * 0.60;
@@ -8113,6 +8126,137 @@
       function mainMenuDepth(w, h, y) {
         var z = mainMenuRoamZone(w, h);
         return clamp((y - z.y0) / Math.max(1, z.y1 - z.y0), 0, 1);
+      }
+      /* Alberi del pascolo come ostacoli veri: stessa lista
+         disegnata sullo sfondo (titlePines, coordinate del
+         canvas di sfondo) riportata in coordinate schermo.
+         Il tronco blocca i piedi (ellisse schiacciata dalla
+         prospettiva, larga quanto tronco più piedi del pelato);
+         la chioma no: ci si può passare dietro o davanti, e il
+         disegno in profondità decide chi copre chi */
+      var mainMenuTrees = [], mainMenuTreesKey = "";
+      function mainMenuTreeList(w, h) {
+        var bg = document.getElementById("main-menu-bg");
+        if (!bg || !bg.width || !bg.height) return [];
+        var key = bg.width + "x" + bg.height + "x" + w + "x" + h;
+        if (key === mainMenuTreesKey) return mainMenuTrees;
+        var scaleX = w / bg.width, scaleY = h / bg.height;
+        mainMenuTrees = titlePines(bg.width, bg.height, true).map(function (t) {
+          return {
+            x: t.x * scaleX, y: t.y * scaleY, s: t.s, color: t.color,
+            bgX: t.x, bgY: t.y, scaleX: scaleX, scaleY: scaleY,
+            trunkHalfW: 1.5 * t.s * scaleX,
+            canopyHalfW: 8.5 * t.s * scaleX,
+            canopyTop: (t.y - 37 * t.s) * scaleY,
+            sprite: null, spriteBgX: 0, spriteBgY: 0
+          };
+        });
+        mainMenuTreesKey = key;
+        return mainMenuTrees;
+      }
+      function mainMenuFootRx(w, h, y) {
+        var scaleF = 0.62 + 0.66 * mainMenuDepth(w, h, y);
+        var baseScale = clamp(Math.min(w, h) / 150, 3, 4.6);
+        return SPRITES.down[0].width * baseScale * scaleF * 0.17;
+      }
+      /* Quanto i piedi (x, y) entrano nel tronco di un albero:
+         0 fuori, verso 1 al centro del tronco */
+      function mainMenuTrunkPenetration(w, h, x, y, margin) {
+        var footRx = mainMenuFootRx(w, h, y), worst = 0;
+        mainMenuTreeList(w, h).forEach(function (t) {
+          var rx = t.trunkHalfW + footRx + margin;
+          var ry = Math.max(8, rx * 0.44) + margin * 0.6;
+          var dx = (x - t.x) / rx, dy = (y - t.y) / ry;
+          var q = Math.sqrt(dx * dx + dy * dy);
+          if (q < 1 && 1 - q > worst) worst = 1 - q;
+        });
+        return worst;
+      }
+      /* Rete di sicurezza: se i piedi finiscono dentro un tronco
+         (ridimensionamento, curva di ripiego) il pelato scivola
+         fuori lungo il bordo, aggirandolo invece di entrarci */
+      function mainMenuPushOutOfTrees(w, h, hero) {
+        for (var iter = 0; iter < 3; iter++) {
+          var moved = false;
+          mainMenuTreeList(w, h).forEach(function (t) {
+            var rx = t.trunkHalfW + mainMenuFootRx(w, h, hero.y);
+            var ry = Math.max(8, rx * 0.44);
+            var dx = hero.x - t.x, dy = hero.y - t.y;
+            var q = Math.sqrt((dx / rx) * (dx / rx) + (dy / ry) * (dy / ry));
+            if (q >= 1) return;
+            if (q < 0.001) {
+              hero.x = t.x + (t.x < w / 2 ? rx : -rx);
+            } else {
+              hero.x = t.x + dx / q;
+              hero.y = t.y + dy / q;
+            }
+            moved = true;
+          });
+          if (!moved) break;
+        }
+      }
+      /* Piedi dietro la chioma: il pelato resterebbe nascosto
+         dall'albero, quindi come meta è da evitare (passarci
+         dietro camminando invece va benissimo) */
+      function mainMenuBehindCanopy(w, h, x, y) {
+        return mainMenuTreeList(w, h).some(function (t) {
+          return y < t.y && y > t.canopyTop &&
+                 Math.abs(x - t.x) < t.canopyHalfW * 0.9;
+        });
+      }
+      /* Penalità di una curva: 0 se aggira tutti i tronchi con
+         margine, cresce con quanto e quanto a lungo li taglia.
+         I primi campioni sono esclusi: partire accanto a un
+         tronco non deve condannare ogni percorso in uscita */
+      function mainMenuCurvePenalty(w, h, hero) {
+        var penalty = 0;
+        for (var i = 2; i <= 28; i++) {
+          var p = mainMenuBezierPoint(hero, i / 28);
+          penalty += mainMenuTrunkPenetration(w, h, p.x, p.y, 5);
+        }
+        return penalty;
+      }
+      /* Sprite trasparente del singolo albero, alla stessa
+         risoluzione pixel dello sfondo: ridisegnato sopra il
+         pelato quando gli passa dietro, così la chioma lo
+         copre; quando passa davanti resta lo sfondo e il
+         pelato copre il tronco da solo */
+      function mainMenuTreeSprite(t) {
+        if (t.sprite) return t.sprite;
+        var pad = 1;
+        t.spriteBgX = Math.floor(t.bgX - 8.5 * t.s) - pad;
+        t.spriteBgY = Math.floor(t.bgY - 37 * t.s) - pad;
+        var c = document.createElement("canvas");
+        c.width = Math.ceil(17 * t.s) + pad * 2;
+        c.height = Math.ceil(37 * t.s) + pad * 2;
+        var g = c.getContext("2d");
+        g.imageSmoothingEnabled = false;
+        drawTitlePine(g, t.bgX - t.spriteBgX, t.bgY - t.spriteBgY,
+                      t.s, t.color, true);
+        t.sprite = c;
+        return c;
+      }
+      function drawMainMenuForegroundTrees(g, w, h, hero, sw, sh, bob, scaleF) {
+        var reach = 42 * scaleF;
+        mainMenuTreeList(w, h)
+          .filter(function (t) {
+            if (hero.y >= t.y) return false; /* pelato davanti: già sopra */
+            var heroNear = hero.x + sw / 2 + reach > t.x - t.canopyHalfW &&
+                           hero.x - sw / 2 - reach < t.x + t.canopyHalfW &&
+                           hero.y + 8 > t.canopyTop &&
+                           hero.y - sh + bob - reach < t.y;
+            var laserNear = mainMenuLasers.some(function (l) {
+              return Math.abs(l.x - t.x) < t.canopyHalfW + 26 &&
+                     l.y > t.canopyTop - 26 && l.y < t.y + 26;
+            });
+            return heroNear || laserNear;
+          })
+          .sort(function (a, b) { return a.y - b.y; })
+          .forEach(function (t) {
+            var spr = mainMenuTreeSprite(t);
+            g.drawImage(spr, t.spriteBgX * t.scaleX, t.spriteBgY * t.scaleY,
+                        spr.width * t.scaleX, spr.height * t.scaleY);
+          });
       }
       /* Vagabondaggio sul pascolo: niente avanti-e-indietro tra
          gli stessi punti. Ogni meta è scelta tra molte candidate
@@ -8220,6 +8364,11 @@
             if (turn > 2.75) score -= 0.55;
             if (turn < 0.35) score -= 0.18;
           }
+          /* mai una meta dentro un tronco, e quasi mai nascosta
+             dietro una chioma: lì si fermerebbe invisibile */
+          var trunkPen = mainMenuTrunkPenetration(w, h, tx, ty, 7);
+          if (trunkPen > 0) score -= 4 + trunkPen * 6;
+          else if (mainMenuBehindCanopy(w, h, tx, ty)) score -= 0.85;
           if (score > bestScore) {
             bestScore = score; bestX = tx; bestY = ty;
             hero.nextCell = cell; hero.nextNx = nx; hero.nextNy = ny;
@@ -8256,12 +8405,34 @@
         var bow2 = Math.random() < 0.55
           ? -(0.35 + Math.random() * 0.50)   /* esse */
           : (0.50 + Math.random() * 0.50);   /* arco */
-        hero.c1x = clamp(hero.sx + dx * f1 + bx * (0.7 + Math.random() * 0.5),
-                         z.x0, z.x1);
-        hero.c1y = clamp(hero.sy + dy * f1 + by * (0.7 + Math.random() * 0.5),
-                         z.y0, z.y1);
-        hero.c2x = clamp(hero.sx + dx * f2 + bx * bow2, z.x0, z.x1);
-        hero.c2y = clamp(hero.sy + dy * f2 + by * bow2, z.y0, z.y1);
+        /* la curva deve aggirare i tronchi: prova quella scelta,
+           la sua speculare, versioni più piatte e più larghe e
+           la retta, tenendo la prima che non taglia nessun
+           tronco (o la meno peggio se nessuna ci riesce) */
+        var bow1f = 0.7 + Math.random() * 0.5;
+        /* coppie [larghezza curva, verso della seconda metà]:
+           speculari, più piatte o più larghe, esse o arco */
+        var bowAttempts = [[1, 1], [-1, 1], [0.65, 1], [-0.65, 1],
+                           [1, -1], [-1, -1], [0.35, 1], [-0.35, 1],
+                           [0, 1], [1.6, 1], [-1.6, 1],
+                           [1.6, -1], [-1.6, -1]];
+        var bestCurve = null, bestPenalty = 1e9;
+        for (var ba = 0; ba < bowAttempts.length; ba++) {
+          var bf = bowAttempts[ba][0], bf2 = bf * bowAttempts[ba][1];
+          hero.c1x = clamp(hero.sx + dx * f1 + bx * bf * bow1f, z.x0, z.x1);
+          hero.c1y = clamp(hero.sy + dy * f1 + by * bf * bow1f, z.y0, z.y1);
+          hero.c2x = clamp(hero.sx + dx * f2 + bx * bf2 * bow2, z.x0, z.x1);
+          hero.c2y = clamp(hero.sy + dy * f2 + by * bf2 * bow2, z.y0, z.y1);
+          var penalty = mainMenuCurvePenalty(w, h, hero);
+          if (penalty < bestPenalty) {
+            bestPenalty = penalty;
+            bestCurve = { c1x: hero.c1x, c1y: hero.c1y,
+                          c2x: hero.c2x, c2y: hero.c2y };
+          }
+          if (penalty <= 0) break;
+        }
+        hero.c1x = bestCurve.c1x; hero.c1y = bestCurve.c1y;
+        hero.c2x = bestCurve.c2x; hero.c2y = bestCurve.c2y;
         hero.legT = 0;
         hero.legLen = mainMenuLegLength(hero);
         hero.prevHeading = Math.atan2(dy, dx);
@@ -8325,16 +8496,31 @@
             if (mainMenuHero.legT !== undefined) {
               mainMenuHero.legLen = mainMenuLegLength(mainMenuHero);
             }
+            /* gli alberi si sono spostati con lo schermo: fuori
+               dai tronchi, e se il percorso ora ne taglia uno
+               si riparte subito verso una meta nuova */
+            mainMenuPushOutOfTrees(w, h, mainMenuHero);
+            if (mainMenuHero.legT !== undefined &&
+                mainMenuCurvePenalty(w, h, mainMenuHero) > 0.02) {
+              mainMenuHero.pause = 0;
+              mainMenuPickTarget(w, h);
+            }
           }
         }
         if (!mainMenuHero) {
           /* partenza da un punto a caso del pascolo, non sempre
-             dal centro */
+             dal centro e mai dentro un tronco o nascosta dietro
+             una chioma */
           var startZone = mainMenuRoamZone(w, h);
-          var startX = startZone.x0 +
-            Math.random() * (startZone.x1 - startZone.x0);
-          var startY = startZone.y0 +
-            Math.random() * (startZone.y1 - startZone.y0);
+          var startX = startZone.x0, startY = startZone.y0;
+          for (var attempt = 0; attempt < 14; attempt++) {
+            startX = startZone.x0 +
+              Math.random() * (startZone.x1 - startZone.x0);
+            startY = startZone.y0 +
+              Math.random() * (startZone.y1 - startZone.y0);
+            if (mainMenuTrunkPenetration(w, h, startX, startY, 6) <= 0 &&
+                !mainMenuBehindCanopy(w, h, startX, startY)) break;
+          }
           mainMenuHero = {
             x: startX, y: startY, tx: startX, ty: startY,
             sx: startX, sy: startY, c1x: startX, c1y: startY,
@@ -8342,6 +8528,7 @@
             dir: "down", walk: 0, pause: 0.25, speed: 90,
             prevHeading: null, recentTargets: [], recentCells: []
           };
+          mainMenuPushOutOfTrees(w, h, mainMenuHero);
           mainMenuPickTarget(w, h);
         }
         var hero = mainMenuHero;
@@ -8381,6 +8568,9 @@
             }
           }
         }
+        /* i piedi non entrano mai in un tronco: al massimo lo
+           sfiorano aggirandolo */
+        mainMenuPushOutOfTrees(w, h, hero);
         /* prospettiva sul pascolo: vicino all'orizzonte il pelato
            è circa metà di quando è in primo piano, con passaggio
            fluido mentre scende o risale l'erba */
@@ -8461,6 +8651,12 @@
           g.fillRect(p.x - ps, p.y - 4 * ps, 2 * ps, 8 * ps);
         });
         g.globalAlpha = 1;
+        /* profondità: gli alberi con la base più in basso dei
+           piedi sono in primo piano e coprono pelato, laser e
+           bagliore che gli passano dietro; quelli più in alto
+           restano sullo sfondo e il pelato li copre passando
+           davanti */
+        drawMainMenuForegroundTrees(g, w, h, hero, sw, sh, bob, scaleF);
       }
       function mainMenuAnimFrame(ts) {
         if (!document.getElementById("menu-scene").classList.contains("show")) {
