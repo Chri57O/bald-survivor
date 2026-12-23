@@ -528,18 +528,22 @@
         background: linear-gradient(180deg, #4db8e8 0%, #aee3ff 55%, #7ec850 100%);
       }
       #menu-scene.show { display: block; }
-      /* Ospiti del menu (pellicano e granchio): canvas in primo
-         piano sopra pannelli e pulsanti delle schermate con lo
-         sfondo animato, così restano sempre visibili quando
-         passano; non intercetta mai i tocchi. Sta sotto titolo,
-         PIN e God menu (z-index 40/45) */
+      /* Ospiti del menu (pellicano e granchio): di norma stanno
+         nello sfondo animato come il pelato (sopra la scena,
+         z-index 18, ma dietro pannelli e pulsanti, z-index 20+),
+         così in capitoli, personalizza, opzioni e changelog
+         passano dietro le schede. Solo nel menu principale
+         (.front) vengono davanti ai pulsanti, restando comunque
+         sotto titolo, PIN e God menu (z-index 40/45); non
+         intercettano mai i tocchi */
       #menu-guests {
-        position: fixed; top: 0; left: 0; z-index: 35;
+        position: fixed; top: 0; left: 0; z-index: 19;
         width: 100vw; height: 100vh; height: 100lvh; height: var(--app-height, 100lvh);
         display: none; pointer-events: none;
         image-rendering: pixelated;
       }
       #menu-guests.show { display: block; }
+      #menu-guests.front { z-index: 35; }
       #main-menu, #menu, #options, #changelog, #customize { background: transparent; }
       /* Capitoli: pannello scuro semitrasparente dietro titolo e card */
       #menu .panel {
@@ -1051,7 +1055,8 @@
       <canvas id="main-menu-bg" aria-hidden="true"></canvas>
       <canvas id="main-menu-anim" aria-hidden="true"></canvas>
     </div>
-    <!-- Pellicano e granchio di passaggio, davanti ai pulsanti -->
+    <!-- Pellicano e granchio di passaggio: davanti ai pulsanti
+         solo nel menu principale, sfondo nelle altre schermate -->
     <canvas id="menu-guests" aria-hidden="true"></canvas>
 
     <div id="menu" class="overlay" role="dialog" aria-modal="true" aria-labelledby="menu-title">
@@ -8190,8 +8195,10 @@
       /* Ospiti di passaggio nel menu: ogni tanto il pellicano
          attraversa lo schermo volando e il granchio sbuca da un
          lato sull'erba ed esce dal basso (o viceversa). Sono
-         disegnati su #menu-guests, davanti a pannelli e pulsanti
-         ma senza intercettare i tocchi. Intervalli variabili e
+         disegnati su #menu-guests, davanti ai pulsanti solo nel
+         menu principale e nello sfondo (dietro pannelli e
+         pulsanti, come il pelato) nelle altre schermate, senza
+         mai intercettare i tocchi. Intervalli variabili e
          mai troppo frequenti; se uno è già in scena l'altro
          aspetta, così non passano sempre insieme */
       var menuPelican = null, menuCrab = null;
@@ -8593,6 +8600,19 @@
           c.getContext("2d").clearRect(0, 0, c.width, c.height);
         }
       }
+      /* Livello degli ospiti: davanti ai pulsanti (.front) solo
+         nel menu principale; in capitoli, personalizza, opzioni
+         e changelog restano nello sfondo dietro i pannelli,
+         come il pelato. Richiamata a ogni cambio schermata e a
+         ogni frame, così il livello segue sempre gameState */
+      function syncMenuGuestsLayer() {
+        var c = document.getElementById("menu-guests");
+        if (!c) return;
+        var front = gameState === "mainmenu";
+        if (c.classList.contains("front") !== front) {
+          c.classList.toggle("front", front);
+        }
+      }
       function resetMenuGuests() {
         menuPelican = null;
         menuCrab = null;
@@ -8764,11 +8784,14 @@
         });
         g.restore();
       }
-      /* Aggiorna e disegna pellicano e granchio sul canvas in
-         primo piano. Con movimento ridotto non compaiono proprio */
+      /* Aggiorna e disegna pellicano e granchio sul loro canvas
+         (davanti ai pulsanti solo nel menu principale, sfondo
+         nelle altre schermate). Con movimento ridotto non
+         compaiono proprio */
       function stepMenuGuests(dt, w, h, dpr) {
         var c = document.getElementById("menu-guests");
         if (!c) return;
+        syncMenuGuestsLayer();
         if (menuGuestReducedMotion()) {
           if (menuPelican || menuCrab || menuPoops.length) resetMenuGuests();
           else clearMenuGuests();
@@ -8831,22 +8854,33 @@
             var cSprite = CRAB_SPRITES[crab.dir][cFrame];
             var cw = cSprite.width * cScale, ch = cSprite.height * cScale;
             var cBob = cFrame === 1 ? -1.6 * depthF : 0;
-            /* ombra a terra sotto il guscio */
+            /* ombra a terra sotto il guscio, schiacciata sul
+               prato: segue i piedi (crab.y), non il rimbalzo */
+            var cShadowY = crab.y + 2 * depthF;
+            var cShadowRx = cw * 0.40, cShadowRy = cw * 0.12;
             g.fillStyle = "rgba(23,48,15,0.30)";
             g.beginPath();
-            g.ellipse(crab.x, crab.y + 2 * depthF,
-                      cw * 0.40, cw * 0.12, 0, 0, Math.PI * 2);
+            g.ellipse(crab.x, cShadowY,
+                      cShadowRx, cShadowRy, 0, 0, Math.PI * 2);
             g.fill();
             g.drawImage(cSprite, Math.round(crab.x - cw / 2),
                         Math.round(crab.y - ch + cBob), cw, ch);
-            /* Profondità come il pelato: il granchio sta su questo
-               canvas in primo piano (davanti ai pulsanti), quindi
-               gli alberi davanti a lui vanno ridisegnati sopra,
+            /* Profondità come il pelato: il granchio sta su un
+               canvas separato sopra la scena, quindi gli alberi
+               davanti a lui vanno ridisegnati sopra,
                altrimenti sembrerebbe attraversarli. Solo quelli
                che lo coprono davvero, ritagliati sul suo ingombro
-               così non coprono i pulsanti intorno, e con la stessa
+               ombra compresa (l'ellisse scende sotto i piedi:
+               senza includerla, resterebbe davanti al tronco
+               anche col granchio dietro l'albero), così non
+               coprono i pulsanti intorno, e con la stessa
                isteresi del pelato: davanti/dietro cambia solo
-               quando supera la base del tronco di qualche pixel */
+               quando supera la base del tronco di qualche pixel.
+               Se invece il granchio è davanti all'albero, guscio
+               e ombra restano davanti al tronco, a terra */
+            var cClipTop = crab.y - ch + cBob - 2;
+            var cClipBottom = Math.max(crab.y + cBob + 2,
+                                       cShadowY + cShadowRy + 1);
             mainMenuTreeList(w, h).forEach(function (t) {
               if (t.crabBehind === null || t.crabBehind === undefined) {
                 t.crabBehind = crab.y < t.y;
@@ -8854,10 +8888,10 @@
               else if (crab.y > t.y + 5) t.crabBehind = false;
               if (!t.crabBehind) return;
               if (Math.abs(t.x - crab.x) > t.canopyHalfW + cw / 2) return;
-              if (crab.y < t.canopyTop - ch || crab.y - ch > t.y) return;
+              if (cClipBottom < t.canopyTop || cClipTop > t.y) return;
               g.save();
               g.beginPath();
-              g.rect(crab.x - cw / 2, crab.y - ch + cBob - 2, cw, ch + 4);
+              g.rect(crab.x - cw / 2, cClipTop, cw, cClipBottom - cClipTop);
               g.clip();
               drawMainMenuTree(g, t, dpr);
               g.restore();
@@ -8897,11 +8931,20 @@
               pel.poopAt = -1;
               dropMenuPoop(pel, pw, ph, h);
             }
-            /* ombra del volo, spostata in basso a destra */
-            g.fillStyle = "rgba(23,48,15,0.20)";
+            /* Ombra proiettata a terra sull'erba, non subito
+               sotto il corpo: la quota (quanto il pellicano sta
+               sopra l'orizzonte del pascolo, 0.62 dell'altezza)
+               decide quanto l'ombra scende sul prato e quanto si
+               sposta di lato; più vola alto, più l'ombra è lontana
+               da lui, piccola e trasparente */
+            var altitude = clamp((h * 0.62 - pel.y) / (h * 0.50), 0, 1);
+            var shadowY = h * (0.67 + 0.17 * altitude);
+            var shadowRx = pw * (0.32 - 0.13 * altitude);
+            g.fillStyle = "rgba(23,48,15," +
+              (0.24 - 0.12 * altitude).toFixed(3) + ")";
             g.beginPath();
-            g.ellipse(pel.x + pw * 0.14, pel.y + ph * 0.95,
-                      pw * 0.34, ph * 0.20, 0, 0, Math.PI * 2);
+            g.ellipse(pel.x + pw * (0.08 + 0.22 * altitude), shadowY,
+                      shadowRx, shadowRx * 0.30, 0, 0, Math.PI * 2);
             g.fill();
             g.drawImage(pSprite, Math.round(pel.x - pw / 2),
                         Math.round(pel.y - ph / 2), pw, ph);
@@ -9116,7 +9159,8 @@
           return (a.y - b.y) || (a.seq - b.seq);
         });
         entities.forEach(function (e) { e.draw(); });
-        /* pellicano e granchio in primo piano, davanti ai pulsanti */
+        /* pellicano e granchio di passaggio (davanti ai pulsanti
+           solo nel menu principale, sfondo nelle altre schermate) */
         stepMenuGuests(dt, w, h, dpr);
       }
       function mainMenuAnimFrame(ts) {
@@ -9156,11 +9200,14 @@
       function showMenuScene() {
         document.getElementById("menu-scene").classList.add("show");
         document.getElementById("menu-guests").classList.add("show");
+        syncMenuGuestsLayer(); /* davanti solo nel menu principale */
         startMainMenuAnim();
       }
       function hideMenuScene() {
         document.getElementById("menu-scene").classList.remove("show");
-        document.getElementById("menu-guests").classList.remove("show");
+        var guests = document.getElementById("menu-guests");
+        guests.classList.remove("show");
+        guests.classList.remove("front");
         resetMenuGuests();
         stopMainMenuAnim();
       }
