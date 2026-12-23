@@ -5227,7 +5227,19 @@
         WAVE_UNTIL = Math.round(270 * god.boss / 300);
         bossSpawnAt = BOSS_AT;
       }
-      function godCap(n) { return Math.round(n * god.qty / 100); }
+      /* Pressione spawn per capitolo (taratura difficoltà):
+         Montagna, Clash Royale, Vecchia Bastarda e Goldbet +10%,
+         CSC +25%, Parrucchiere e Cinema invariati. Scala
+         l'intervallo di spawn ordinario e dei rinforzi boss
+         (diviso per la pressione, sopra ritocco Goldbet x1,18 e
+         surge Montagna), i tetti contemporanei (godCap, con la
+         quantità del God menu che continua a scalare sopra) e i
+         conteggi delle ondate (waveCount, arrotondati).
+         Evocazioni di mini-boss e boss non scalate. */
+      var SPAWN_PRESSURE = { 1: 1.10, 2: 1.10, 3: 1, 4: 1.25, 5: 1.10, 6: 1.10, 7: 1 };
+      function spawnPressure() { return SPAWN_PRESSURE[currentChapter] || 1; }
+      function waveCount(n) { return Math.round(n * spawnPressure()); }
+      function godCap(n) { return Math.round(n * spawnPressure() * god.qty / 100); }
       applyGodTimes();
       function miniBossAlive() {
         return !!miniBossRef && !miniBossRef.dead && miniBossRef.hp > 0;
@@ -13007,7 +13019,7 @@
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           if (bossSpawned) {
-            spawnTimer = currentChapter >= 2 ? 4.0 : 3.6;
+            spawnTimer = (currentChapter >= 2 ? 4.0 : 3.6) / spawnPressure();
             if (enemies.length < godCap(currentChapter >= 2 ? 28 : 40)) {
               spawnEnemy(pickEnemyType(), false);
             }
@@ -13033,6 +13045,7 @@
             } else {
               spawnTimer = clamp(1.9 - gameTime * 0.004, 0.55, 1.9) * (denser ? 0.55 : 1);
             }
+            spawnTimer /= spawnPressure();
             var batch;
             if (currentChapter >= 2) {
               batch = gameTime < 75 ? 1 : 2;
@@ -13113,7 +13126,7 @@
           else if (currentChapter === 7) {
             /* ondata da corridoi e passaggi: 12 nemici, anche col
                mini-boss vivo, tetto 150 come capitoli 3-5 */
-            for (var cw7 = 0; cw7 < 12 && enemies.length < godCap(150); cw7++) {
+            for (var cw7 = 0; cw7 < waveCount(12) && enemies.length < godCap(150); cw7++) {
               spawnEnemy(cw7 % 3 === 2 ? "ticket" : "popcorn", false, cinemaSpawnPos());
             }
             beep(196, 0.2, "square", 0.04, 147);
@@ -13124,7 +13137,7 @@
                sempre dopo il mini-boss), anche col mini-boss vivo,
                tetto ondata 130 (coerente col tetto 110: +20 come
                prima era 150 con tetto 130) */
-            for (var cw6 = 0; cw6 < 10 && enemies.length < godCap(130); cw6++) {
+            for (var cw6 = 0; cw6 < waveCount(10) && enemies.length < godCap(130); cw6++) {
               spawnEnemy(cw6 % 3 === 2 ? "oneXtwo" : "schedina", false, goldbetSpawnPos());
             }
             beep(196, 0.2, "square", 0.04, 147);
@@ -13132,7 +13145,7 @@
           else if (currentChapter === 5) {
             /* ondata da strada e ingressi: 12 nemici, anche col
                mini-boss vivo, tetto 150 come capitoli 1-2 */
-            for (var cw5 = 0; cw5 < 12 && enemies.length < godCap(150); cw5++) {
+            for (var cw5 = 0; cw5 < waveCount(12) && enemies.length < godCap(150); cw5++) {
               spawnEnemy(cw5 % 3 === 2 ? "brioche" : "pizzetta", false, bakerySpawnPos());
             }
             beep(196, 0.2, "square", 0.04, 147);
@@ -13140,7 +13153,7 @@
           else if (currentChapter === 4) {
             /* ondata da cancelli e lati: 12 nemici, anche col
                mini-boss vivo, tetto 150 come capitoli 1-2 */
-            for (var cw4 = 0; cw4 < 12 && enemies.length < godCap(150); cw4++) {
+            for (var cw4 = 0; cw4 < waveCount(12) && enemies.length < godCap(150); cw4++) {
               spawnEnemy(cw4 % 3 === 2 ? "card" : "dumbbell", false, cscSpawnPos());
             }
             beep(196, 0.2, "square", 0.04, 147);
@@ -13148,16 +13161,18 @@
           else if (currentChapter === 3) {
             /* ondata da porta e specchi: 12 nemici, anche col
                mini-boss vivo, tetto 150 come capitoli 1-2 */
-            for (var bw3 = 0; bw3 < 12 && enemies.length < godCap(150); bw3++) {
+            for (var bw3 = 0; bw3 < waveCount(12) && enemies.length < godCap(150); bw3++) {
               spawnEnemy(bw3 % 3 === 2 ? "hair" : "scissors", false, barberSpawnPos());
             }
             beep(196, 0.2, "square", 0.04, 147);
           }
           else if (currentChapter === 2) {
-            /* ondata divisa: 4 scheletri dalle torri rosse e 4 dal
-               lato blu (ancora scelta a distanza di sicurezza dal
-               giocatore), così bisogna guardarsi entrambi i lati */
-            for (var swIdx = 0; swIdx < 4 && enemies.length < godCap(150); swIdx++) {
+            /* ondata divisa: scheletri dalle torri rosse e dal lato
+               blu (ancora scelta a distanza di sicurezza dal
+               giocatore), così bisogna guardarsi entrambi i lati;
+               totale waveCount(8) diviso tra i due lati */
+            var clashWave = waveCount(8), clashRed = Math.ceil(clashWave / 2);
+            for (var swIdx = 0; swIdx < clashRed && enemies.length < godCap(150); swIdx++) {
               var laneX2 = BRIDGES[swIdx % 2];
               spawnEnemy("skeleton", false, {
                 x: clamp(laneX2 + rnd(-64, 64), AX + 30, AX + AW - 30),
@@ -13165,7 +13180,7 @@
               });
             }
             var blueAnchor = arenaSpawnPos(1);
-            for (var bwIdx = 0; bwIdx < 4 && enemies.length < godCap(150); bwIdx++) {
+            for (var bwIdx = 0; bwIdx < clashWave - clashRed && enemies.length < godCap(150); bwIdx++) {
               spawnEnemy("skeleton", false, {
                 x: clamp(blueAnchor.x + rnd(-56, 56), AX + 30, AX + AW - 30),
                 y: clamp(blueAnchor.y + rnd(-30, 30), RIVER_Y1 + 40, AY + AH - 40)
@@ -13174,7 +13189,7 @@
             beep(196, 0.2, "square", 0.04, 147);
           }
           else {
-          var ringCount = Math.min(20, 8 + Math.floor(gameTime / 60) * 2);
+          var ringCount = waveCount(Math.min(20, 8 + Math.floor(gameTime / 60) * 2));
           for (var wIdx = 0; wIdx < ringCount && enemies.length < godCap(150); wIdx++) {
             var ang = (wIdx / ringCount) * Math.PI * 2;
             spawnEnemy("flake", false, {
