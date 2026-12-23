@@ -1138,6 +1138,7 @@
             <h3 class="changelog-date">24/12/26</h3>
             <p>- aggiunto il colpo critico</p>
             <p>- pellicano e granchio di passaggio nel menu</p>
+            <p>- il granchio aggira gli alberi, il pellicano a volte lascia un ricordino</p>
           </div>
           <div class="changelog-entry">
             <h3 class="changelog-date">23/12/26</h3>
@@ -8196,6 +8197,10 @@
       var menuPelican = null, menuCrab = null;
       var menuPelicanTimer = 3 + Math.random() * 2.5;
       var menuCrabTimer = 8 + Math.random() * 4;
+      /* Ricordini del pellicano: a volte, durante l'attraversamento,
+         ne lascia cadere uno che schizza sull'erba e sparisce
+         dopo pochi secondi */
+      var menuPoops = [];
       /* Zona dei piedi: solo sul pascolo, sotto l'orizzonte
          dell'erba (0.62 dell'altezza, come in drawTitleBg sunny)
          con un margine perché anche l'ombra resti sull'erba */
@@ -8248,9 +8253,12 @@
         return SPRITES.down[0].width * baseScale * scaleF * 0.17;
       }
       /* Quanto i piedi (x, y) entrano nel tronco di un albero:
-         0 fuori, verso 1 al centro del tronco */
-      function mainMenuTrunkPenetration(w, h, x, y, margin) {
-        var footRx = mainMenuFootRx(w, h, y), worst = 0;
+         0 fuori, verso 1 al centro del tronco. footRxOverride
+         permette di riusare la stessa collisione per il granchio
+         del menu, che è più largo del pelato */
+      function mainMenuTrunkPenetration(w, h, x, y, margin, footRxOverride) {
+        var footRx = footRxOverride === undefined
+          ? mainMenuFootRx(w, h, y) : footRxOverride, worst = 0;
         mainMenuTreeList(w, h).forEach(function (t) {
           var rx = t.trunkHalfW + footRx + margin;
           var ry = Math.max(8, rx * 0.44) + margin * 0.6;
@@ -8263,11 +8271,13 @@
       /* Rete di sicurezza: se i piedi finiscono dentro un tronco
          (ridimensionamento, curva di ripiego) il pelato scivola
          fuori lungo il bordo, aggirandolo invece di entrarci */
-      function mainMenuPushOutOfTrees(w, h, hero) {
+      function mainMenuPushOutOfTrees(w, h, hero, footRxOverride) {
+        var footRx = footRxOverride === undefined
+          ? mainMenuFootRx(w, h, hero.y) : footRxOverride;
         for (var iter = 0; iter < 3; iter++) {
           var moved = false;
           mainMenuTreeList(w, h).forEach(function (t) {
-            var rx = t.trunkHalfW + mainMenuFootRx(w, h, hero.y);
+            var rx = t.trunkHalfW + footRx;
             var ry = Math.max(8, rx * 0.44);
             var dx = hero.x - t.x, dy = hero.y - t.y;
             var q = Math.sqrt((dx / rx) * (dx / rx) + (dy / ry) * (dy / ry));
@@ -8586,12 +8596,23 @@
       function resetMenuGuests() {
         menuPelican = null;
         menuCrab = null;
+        menuPoops = [];
         menuPelicanTimer = 3 + Math.random() * 2.5;
         menuCrabTimer = 8 + Math.random() * 4;
         clearMenuGuests();
       }
+      /* Raggio del corpo del granchio del menu alla sua profondità:
+         stessa scala con cui viene disegnato, così la collisione
+         coi tronchi tiene fuori tutto il guscio, non solo il centro */
+      function menuCrabFootRx(w, h, y) {
+        var depthF = 0.62 + 0.66 * mainMenuDepth(w, h, clamp(y, 0, h));
+        var cScale = clamp(Math.min(w, h) / 150, 3, 4.6) * depthF * 0.82;
+        return CRAB_SPRITES.down[0].width * cScale * 0.32;
+      }
       /* Pellicano: entra da un lato, attraversa tutto lo schermo
-         con un leggero arco e un'ondulazione, ed esce dall'altro */
+         con un leggero arco e un'ondulazione, ed esce dall'altro.
+         A volte (non sempre) durante il passaggio gli scappa una
+         cacca: deciso alla partenza, a un punto a caso del volo */
       function spawnMenuPelican(w, h) {
         var fromLeft = Math.random() < 0.5;
         var y0 = h * (0.15 + Math.random() * 0.26);
@@ -8603,50 +8624,62 @@
           y: y0, y0: y0, y1: y1,
           vx: (fromLeft ? 1 : -1) * clamp(w / 5.2, 95, 215),
           flap: Math.random() * 4,
-          phase: Math.random() * Math.PI * 2
+          phase: Math.random() * Math.PI * 2,
+          poopAt: Math.random() < 0.42
+            ? 0.28 + Math.random() * 0.44 : -1
         };
       }
       /* Granchio: curva di Bézier (stessi campi del pelato del
          menu, così riusa mainMenuBezierPoint/mainMenuLegLength)
          da un lato all'uscita in basso, o dal basso a un lato.
-         Tra diverse candidate tiene quella che taglia meno i
-         tronchi degli alberi, così li aggira sull'erba */
+         Come il pelato non attraversa gli alberi: tra molte
+         candidate tiene quella che aggira tutti i tronchi con
+         margine (collisione col raggio vero del guscio), e in
+         cammino la rete di sicurezza lo fa scivolare intorno
+         ai tronchi come succede al pelato */
       function spawnMenuCrab(w, h) {
         var sideToBottom = Math.random() < 0.5;
         var fromLeft = Math.random() < 0.5;
         var margin = 70;
         var best = null, bestScore = 1e9;
-        for (var i = 0; i < 12; i++) {
-          var sideY = h * (0.70 + Math.random() * 0.18);
-          var bottomX = w * (0.16 + Math.random() * 0.68);
+        for (var i = 0; i < 40; i++) {
+          var sideY = h * (0.68 + Math.random() * 0.22);
+          var bottomX = w * (0.14 + Math.random() * 0.72);
           var sideX = fromLeft ? -margin : w + margin;
           var inward = fromLeft ? 1 : -1;
           var cand = sideToBottom ? {
             sx: sideX, sy: sideY,
-            c1x: sideX + inward * w * (0.24 + Math.random() * 0.16),
-            c1y: sideY + (Math.random() - 0.35) * h * 0.05,
-            c2x: bottomX + (Math.random() - 0.5) * w * 0.10,
-            c2y: sideY + (h - sideY) * (0.35 + Math.random() * 0.25),
+            c1x: sideX + inward * w * (0.16 + Math.random() * 0.34),
+            c1y: sideY + (Math.random() - 0.45) * h * 0.09,
+            c2x: bottomX + (Math.random() - 0.5) * w * 0.22,
+            c2y: sideY + (h - sideY) * (0.25 + Math.random() * 0.45),
             tx: bottomX, ty: h + margin
           } : {
             sx: bottomX, sy: h + margin,
-            c1x: bottomX + (Math.random() - 0.5) * w * 0.10,
-            c1y: h * (0.80 + Math.random() * 0.08),
-            c2x: sideX + inward * w * (0.24 + Math.random() * 0.16),
-            c2y: sideY + (Math.random() - 0.5) * h * 0.05,
+            c1x: bottomX + (Math.random() - 0.5) * w * 0.22,
+            c1y: h * (0.78 + Math.random() * 0.12),
+            c2x: sideX + inward * w * (0.16 + Math.random() * 0.34),
+            c2y: sideY + (Math.random() - 0.5) * h * 0.09,
             tx: sideX, ty: sideY
           };
           var penalty = 0;
-          for (var k = 1; k < 24; k++) {
-            var pt = mainMenuBezierPoint(cand, k / 24);
-            if (pt.y > h * 0.62 && pt.y < h + 10) {
-              penalty += mainMenuTrunkPenetration(w, h, pt.x, pt.y, -4);
+          for (var k = 1; k < 44; k++) {
+            var pt = mainMenuBezierPoint(cand, k / 44);
+            if (pt.y > h * 0.62 && pt.y < h + 10 &&
+                pt.x > -20 && pt.x < w + 20) {
+              penalty += mainMenuTrunkPenetration(
+                w, h, pt.x, pt.y, 4, menuCrabFootRx(w, h, pt.y));
             }
           }
-          var score = penalty * 10 + Math.random() * 0.35;
+          var score = penalty * 10 + Math.random() * 0.2;
           if (score < bestScore) { bestScore = score; best = cand; }
-          if (penalty <= 0 && i >= 3) break;
+          if (penalty <= 0 && i >= 5) break;
         }
+        /* profondità rispetto agli alberi da ricalcolare da zero,
+           con la stessa isteresi del pelato (vedi stepMenuGuests) */
+        mainMenuTreeList(w, h).forEach(function (t) {
+          t.crabBehind = null;
+        });
         best.legT = 0;
         best.legLen = mainMenuLegLength(best);
         best.speed = clamp(w * 0.20, 74, 150) *
@@ -8656,13 +8689,88 @@
         best.dir = "down";
         menuCrab = best;
       }
+      /* Cacca del pellicano: cade con gravità ereditando un po'
+         della velocità di volo, schizza sull'erba e dopo pochi
+         secondi svanisce. Pixel discreta: bianco sporco con
+         qualche puntino, niente di esagerato */
+      function dropMenuPoop(pel, pw, ph, h) {
+        menuPoops.push({
+          x: pel.x - (pel.vx > 0 ? 1 : -1) * pw * 0.30,
+          y: pel.y + ph * 0.30,
+          vx: pel.vx * 0.55, vy: 25,
+          groundY: h * (0.70 + Math.random() * 0.22),
+          s: clamp(pw / 40, 2.2, 3.4),
+          splat: false, age: 0,
+          drops: [
+            { dx: -1.7 - Math.random(), dy: 0.25 },
+            { dx: 1.6 + Math.random(), dy: -0.15 },
+            { dx: 0.4 + Math.random() * 0.8, dy: 0.75 }
+          ]
+        });
+        if (menuPoops.length > 3) menuPoops.shift();
+      }
+      function stepMenuPoops(dt, h) {
+        menuPoops = menuPoops.filter(function (p) {
+          if (p.splat) {
+            p.age += dt;
+            return p.age < 3.6;
+          }
+          p.vy += h * 1.18 * dt; /* gravità in scala con lo schermo */
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.y >= p.groundY) {
+            p.y = p.groundY;
+            p.splat = true;
+            p.age = 0;
+          }
+          return true;
+        });
+      }
+      function drawMenuPoopFall(g, p) {
+        var s = p.s;
+        /* goccia allungata dalla caduta */
+        g.fillStyle = "#f2efe2";
+        g.fillRect(Math.round(p.x - s * 0.8), Math.round(p.y - s * 1.7),
+                   Math.round(s * 1.6), Math.round(s * 2.1));
+        g.fillStyle = "#d8dcc8";
+        g.fillRect(Math.round(p.x - s * 0.8), Math.round(p.y + s * 0.1),
+                   Math.round(s * 1.6), Math.round(s * 0.6));
+        g.fillStyle = "#7a8a5c";
+        g.fillRect(Math.round(p.x - s * 0.25), Math.round(p.y - s * 0.7),
+                   Math.max(1, Math.round(s * 0.5)),
+                   Math.max(1, Math.round(s * 0.5)));
+      }
+      function drawMenuPoopSplat(g, p) {
+        var s = p.s;
+        var grow = Math.min(1, p.age / 0.16);
+        var fade = p.age > 2.6 ? Math.max(0, 1 - (p.age - 2.6) / 1.0) : 1;
+        g.save();
+        g.globalAlpha = fade * 0.92;
+        g.translate(Math.round(p.x), Math.round(p.y));
+        g.scale(grow, grow);
+        /* schizzo schiacciato sull'erba, con goccioline intorno */
+        g.fillStyle = "#eef0e0";
+        g.fillRect(-s * 2.2, -s * 0.45, s * 4.4, s * 0.9);
+        g.fillRect(-s * 1.5, -s * 0.85, s * 3.0, s * 0.5);
+        g.fillStyle = "#d3d8bf";
+        g.fillRect(-s * 1.8, s * 0.15, s * 3.4, s * 0.4);
+        g.fillStyle = "#7a8a5c";
+        g.fillRect(-s * 0.7, -s * 0.45, s * 0.55, s * 0.45);
+        g.fillRect(s * 0.55, -s * 0.2, s * 0.45, s * 0.4);
+        g.fillStyle = "#eef0e0";
+        p.drops.forEach(function (d) {
+          g.fillRect(d.dx * s - s * 0.3, d.dy * s - s * 0.22,
+                     s * 0.6, s * 0.44);
+        });
+        g.restore();
+      }
       /* Aggiorna e disegna pellicano e granchio sul canvas in
          primo piano. Con movimento ridotto non compaiono proprio */
       function stepMenuGuests(dt, w, h, dpr) {
         var c = document.getElementById("menu-guests");
         if (!c) return;
         if (menuGuestReducedMotion()) {
-          if (menuPelican || menuCrab) resetMenuGuests();
+          if (menuPelican || menuCrab || menuPoops.length) resetMenuGuests();
           else clearMenuGuests();
           return;
         }
@@ -8692,6 +8800,13 @@
         g.clearRect(0, 0, w, h);
         g.imageSmoothingEnabled = false;
 
+        /* schizzi a terra sotto a tutto il resto: il granchio
+           ci può camminare sopra, il pellicano ci vola sopra */
+        stepMenuPoops(dt, h);
+        menuPoops.forEach(function (p) {
+          if (p.splat) drawMenuPoopSplat(g, p);
+        });
+
         if (menuCrab) {
           var crab = menuCrab;
           var depthF = 0.62 + 0.66 * mainMenuDepth(w, h, clamp(crab.y, 0, h));
@@ -8703,6 +8818,10 @@
           } else {
             var cp = mainMenuBezierPoint(crab, crab.legT);
             crab.x = cp.x; crab.y = cp.y;
+            /* come il pelato: il guscio non entra mai in un
+               tronco, al massimo lo sfiora aggirandolo */
+            mainMenuPushOutOfTrees(w, h, crab,
+                                   menuCrabFootRx(w, h, crab.y));
             if (cp.dy < -Math.abs(cp.dx) * 0.85) crab.dir = "up";
             else if (Math.abs(cp.dx) > Math.abs(cp.dy) * 0.55) {
               crab.dir = cp.dx > 0 ? "right" : "left";
@@ -8720,8 +8839,37 @@
             g.fill();
             g.drawImage(cSprite, Math.round(crab.x - cw / 2),
                         Math.round(crab.y - ch + cBob), cw, ch);
+            /* Profondità come il pelato: il granchio sta su questo
+               canvas in primo piano (davanti ai pulsanti), quindi
+               gli alberi davanti a lui vanno ridisegnati sopra,
+               altrimenti sembrerebbe attraversarli. Solo quelli
+               che lo coprono davvero, ritagliati sul suo ingombro
+               così non coprono i pulsanti intorno, e con la stessa
+               isteresi del pelato: davanti/dietro cambia solo
+               quando supera la base del tronco di qualche pixel */
+            mainMenuTreeList(w, h).forEach(function (t) {
+              if (t.crabBehind === null || t.crabBehind === undefined) {
+                t.crabBehind = crab.y < t.y;
+              } else if (crab.y < t.y - 5) t.crabBehind = true;
+              else if (crab.y > t.y + 5) t.crabBehind = false;
+              if (!t.crabBehind) return;
+              if (Math.abs(t.x - crab.x) > t.canopyHalfW + cw / 2) return;
+              if (crab.y < t.canopyTop - ch || crab.y - ch > t.y) return;
+              g.save();
+              g.beginPath();
+              g.rect(crab.x - cw / 2, crab.y - ch + cBob - 2, cw, ch + 4);
+              g.clip();
+              drawMainMenuTree(g, t, dpr);
+              g.restore();
+            });
           }
         }
+
+        /* cacche in caduta: sopra alberi e granchio, sotto il
+           pellicano che le ha lasciate */
+        menuPoops.forEach(function (p) {
+          if (!p.splat) drawMenuPoopFall(g, p);
+        });
 
         if (menuPelican) {
           var pel = menuPelican;
@@ -8742,6 +8890,13 @@
             var pSprite = PELICAN_SPRITES[pel.dir][
               pSeq[Math.floor(pel.flap) % 4]];
             var pw = pSprite.width * pScale, ph = pSprite.height * pScale;
+            /* a volte gli scappa: una sola, a un punto a caso
+               del volo e già dentro lo schermo */
+            if (pel.poopAt >= 0 && travel >= pel.poopAt &&
+                pel.x > pw * 0.4 && pel.x < w - pw * 0.4) {
+              pel.poopAt = -1;
+              dropMenuPoop(pel, pw, ph, h);
+            }
             /* ombra del volo, spostata in basso a destra */
             g.fillStyle = "rgba(23,48,15,0.20)";
             g.beginPath();
