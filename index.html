@@ -8080,10 +8080,18 @@
             g.fillRect(sx2, sy2, 8 + gr() * 20, 2.5);
           }
         }
-        /* abeti ai lati */
-        titlePines(w, h, sunny).forEach(function (t) {
-          drawTitlePine(g, t.x, t.y, t.s, t.color, sunny);
-        });
+        /* abeti ai lati: solo di notte (schermata iniziale).
+           Nel menu soleggiato NON stanno sullo sfondo: li disegna
+           l'animazione in un unico passaggio ordinato per
+           profondità insieme a pelato e laser (vedi
+           stepMainMenuAnim), così un albero dietro non può mai
+           finire davanti a uno davanti e nessuno viene
+           ridisegnato sopra in un secondo momento */
+        if (!sunny) {
+          titlePines(w, h, sunny).forEach(function (t) {
+            drawTitlePine(g, t.x, t.y, t.s, t.color, sunny);
+          });
+        }
         /* alone caldo dietro al personaggio, come luce della pelata
            (di giorno sul pascolo, dove gira il pelato del menu) */
         var glowY = sunny ? h * 0.80 : h * 0.60;
@@ -8128,8 +8136,9 @@
         return clamp((y - z.y0) / Math.max(1, z.y1 - z.y0), 0, 1);
       }
       /* Alberi del pascolo come ostacoli veri: stessa lista
-         disegnata sullo sfondo (titlePines, coordinate del
-         canvas di sfondo) riportata in coordinate schermo.
+         (titlePines, coordinate del canvas di sfondo) riportata
+         in coordinate schermo; nel menu li disegna solo
+         l'animazione, ordinati per profondità col pelato.
          Il tronco blocca i piedi (ellisse schiacciata dalla
          prospettiva, larga quanto tronco più piedi del pelato);
          la chioma no: ci si può passare dietro o davanti, e il
@@ -8148,7 +8157,8 @@
             trunkHalfW: 1.5 * t.s * scaleX,
             canopyHalfW: 8.5 * t.s * scaleX,
             canopyTop: (t.y - 37 * t.s) * scaleY,
-            sprite: null, spriteBgX: 0, spriteBgY: 0
+            sprite: null, spriteBgX: 0, spriteBgY: 0,
+            heroBehind: null /* isteresi profondità, vedi sotto */
           };
         });
         mainMenuTreesKey = key;
@@ -8217,10 +8227,11 @@
         return penalty;
       }
       /* Sprite trasparente del singolo albero, alla stessa
-         risoluzione pixel dello sfondo: ridisegnato sopra il
-         pelato quando gli passa dietro, così la chioma lo
-         copre; quando passa davanti resta lo sfondo e il
-         pelato copre il tronco da solo */
+         risoluzione pixel dello sfondo: è l'unico modo in cui
+         gli alberi del menu vengono disegnati, sempre uguale
+         in ogni frame (niente sfondo sotto da far combaciare,
+         quindi niente lampeggiamenti quando cambia chi sta
+         davanti) */
       function mainMenuTreeSprite(t) {
         if (t.sprite) return t.sprite;
         var pad = 1;
@@ -8236,27 +8247,41 @@
         t.sprite = c;
         return c;
       }
-      function drawMainMenuForegroundTrees(g, w, h, hero, sw, sh, bob, scaleF) {
-        var reach = 42 * scaleF;
-        mainMenuTreeList(w, h)
-          .filter(function (t) {
-            if (hero.y >= t.y) return false; /* pelato davanti: già sopra */
-            var heroNear = hero.x + sw / 2 + reach > t.x - t.canopyHalfW &&
-                           hero.x - sw / 2 - reach < t.x + t.canopyHalfW &&
-                           hero.y + 8 > t.canopyTop &&
-                           hero.y - sh + bob - reach < t.y;
-            var laserNear = mainMenuLasers.some(function (l) {
-              return Math.abs(l.x - t.x) < t.canopyHalfW + 26 &&
-                     l.y > t.canopyTop - 26 && l.y < t.y + 26;
-            });
-            return heroNear || laserNear;
-          })
-          .sort(function (a, b) { return a.y - b.y; })
-          .forEach(function (t) {
-            var spr = mainMenuTreeSprite(t);
-            g.drawImage(spr, t.spriteBgX * t.scaleX, t.spriteBgY * t.scaleY,
-                        spr.width * t.scaleX, spr.height * t.scaleY);
-          });
+      /* Un albero del menu, agganciato alla griglia dei pixel
+         reali dello schermo: stessa posizione e stessa forma
+         in ogni frame, mai un mezzo pixel di differenza */
+      function drawMainMenuTree(g, t, dpr) {
+        var spr = mainMenuTreeSprite(t);
+        g.drawImage(spr,
+          Math.round(t.spriteBgX * t.scaleX * dpr) / dpr,
+          Math.round(t.spriteBgY * t.scaleY * dpr) / dpr,
+          Math.round(spr.width * t.scaleX * dpr) / dpr,
+          Math.round(spr.height * t.scaleY * dpr) / dpr);
+      }
+      /* Profondità del pelato rispetto agli alberi, con
+         isteresi: davanti/dietro a un albero cambia solo
+         quando i piedi superano la base del tronco di qualche
+         pixel, così aggirandolo da vicino l'ordine di disegno
+         non si ribalta avanti e indietro a ogni frame.
+         Restituisce la Y con cui il pelato entra nell'unico
+         passaggio ordinato per profondità: dopo tutti gli
+         alberi a cui sta davanti, prima di quelli a cui sta
+         dietro */
+      function mainMenuHeroSortY(w, h, hero) {
+        var band = 5, lo = -Infinity, hi = Infinity;
+        mainMenuTreeList(w, h).forEach(function (t) {
+          if (t.heroBehind === null) t.heroBehind = hero.y < t.y;
+          else if (hero.y < t.y - band) t.heroBehind = true;
+          else if (hero.y > t.y + band) t.heroBehind = false;
+          /* entro la banda resta com'era: niente ribaltamenti */
+          if (t.heroBehind) { if (t.y < hi) hi = t.y; }
+          else if (t.y > lo) lo = t.y;
+        });
+        if (lo === -Infinity && hi === Infinity) return hero.y;
+        if (lo === -Infinity) return Math.min(hero.y, hi - 0.01);
+        if (hi === Infinity) return Math.max(hero.y, lo + 0.01);
+        if (lo >= hi) return (lo + hi) / 2;
+        return clamp(hero.y, lo + 0.01, hi - 0.01);
       }
       /* Vagabondaggio sul pascolo: niente avanti-e-indietro tra
          gli stessi punti. Ogni meta è scelta tra molte candidate
@@ -8604,59 +8629,77 @@
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
         g.clearRect(0, 0, w, h);
         g.imageSmoothingEnabled = false;
-        /* ombra a terra, in scala con la distanza */
-        g.fillStyle = "rgba(23,48,15,0.32)";
-        g.beginPath();
-        g.ellipse(hero.x, hero.y + 3 * scaleF, sw * 0.34, sw * 0.11, 0, 0, Math.PI * 2);
-        g.fill();
-        /* raggi laser: alone dorato, corpo e nucleo bianco,
-           spessore e lunghezza in scala con la distanza */
+        /* Unico passaggio di disegno ordinato per profondità:
+           tutti gli alberi (base del tronco), i laser (la loro
+           Y) e il pelato (piedi, con isteresi vicino alle basi)
+           in una sola lista dalla Y più alta alla più bassa.
+           Niente alberi sullo sfondo e niente ridisegni sopra
+           in un secondo momento: chi sta dietro viene coperto
+           da chi sta davanti, sempre, e l'ordine tra due
+           alberi non cambia mai da un frame all'altro */
+        var entities = [], seq = 0;
+        mainMenuTreeList(w, h).forEach(function (t) {
+          entities.push({ y: t.y, seq: seq++, draw: function () {
+            drawMainMenuTree(g, t, dpr);
+          } });
+        });
         mainMenuLasers.forEach(function (l) {
-          var fade = Math.min(1, l.life / 0.25);
-          var ls = l.s || 1;
-          g.save();
-          g.translate(l.x, l.y);
-          g.rotate(Math.atan2(l.vy, l.vx));
-          g.scale(ls, ls);
-          g.globalAlpha = fade * 0.35;
-          g.fillStyle = "#ffb703";
-          g.fillRect(-18, -5, 36, 10);
-          g.globalAlpha = fade * 0.95;
-          g.fillStyle = "#ffd94d";
-          g.fillRect(-20, -3, 38, 6);
-          g.fillStyle = "#fff3c4";
-          g.fillRect(-16, -1, 36, 2);
-          g.fillStyle = "#ffffff";
-          g.fillRect(16, -1, 7, 2);
-          g.fillRect(18, -4, 2, 8);
-          g.restore();
+          entities.push({ y: l.y, seq: seq++, draw: function () {
+            /* raggio laser: alone dorato, corpo e nucleo
+               bianco, spessore e lunghezza in scala con la
+               distanza */
+            var fade = Math.min(1, l.life / 0.25);
+            var ls = l.s || 1;
+            g.save();
+            g.translate(l.x, l.y);
+            g.rotate(Math.atan2(l.vy, l.vx));
+            g.scale(ls, ls);
+            g.globalAlpha = fade * 0.35;
+            g.fillStyle = "#ffb703";
+            g.fillRect(-18, -5, 36, 10);
+            g.globalAlpha = fade * 0.95;
+            g.fillStyle = "#ffd94d";
+            g.fillRect(-20, -3, 38, 6);
+            g.fillStyle = "#fff3c4";
+            g.fillRect(-16, -1, 36, 2);
+            g.fillStyle = "#ffffff";
+            g.fillRect(16, -1, 7, 2);
+            g.fillRect(18, -4, 2, 8);
+            g.restore();
+            g.globalAlpha = 1;
+          } });
         });
-        g.globalAlpha = 1;
-        /* il pelato con l'outfit scelto */
-        g.drawImage(sprite, Math.round(hero.x - sw / 2),
-                    Math.round(hero.y - sh + bob), sw, sh);
-        /* bagliore della pelata al sole, in scala con la distanza */
-        var pulse = (30 + Math.sin(Date.now() / 280) * 6) * scaleF;
-        var glow = g.createRadialGradient(headX, headY, 2, headX, headY, pulse);
-        glow.addColorStop(0, "rgba(255,243,196,0.55)");
-        glow.addColorStop(1, "rgba(255,217,77,0)");
-        g.fillStyle = glow;
-        g.fillRect(headX - pulse, headY - pulse, pulse * 2, pulse * 2);
-        /* scintille */
-        mainMenuSparkles.forEach(function (p) {
-          var ps = p.s || 1;
-          g.globalAlpha = Math.max(0, p.life / p.max);
-          g.fillStyle = "#fff3c4";
-          g.fillRect(p.x - 4 * ps, p.y - ps, 8 * ps, 2 * ps);
-          g.fillRect(p.x - ps, p.y - 4 * ps, 2 * ps, 8 * ps);
+        entities.push({ y: mainMenuHeroSortY(w, h, hero), seq: seq++,
+          draw: function () {
+            /* ombra a terra, in scala con la distanza */
+            g.fillStyle = "rgba(23,48,15,0.32)";
+            g.beginPath();
+            g.ellipse(hero.x, hero.y + 3 * scaleF, sw * 0.34, sw * 0.11, 0, 0, Math.PI * 2);
+            g.fill();
+            /* il pelato con l'outfit scelto */
+            g.drawImage(sprite, Math.round(hero.x - sw / 2),
+                        Math.round(hero.y - sh + bob), sw, sh);
+            /* bagliore della pelata al sole, in scala con la distanza */
+            var pulse = (30 + Math.sin(Date.now() / 280) * 6) * scaleF;
+            var glow = g.createRadialGradient(headX, headY, 2, headX, headY, pulse);
+            glow.addColorStop(0, "rgba(255,243,196,0.55)");
+            glow.addColorStop(1, "rgba(255,217,77,0)");
+            g.fillStyle = glow;
+            g.fillRect(headX - pulse, headY - pulse, pulse * 2, pulse * 2);
+            /* scintille */
+            mainMenuSparkles.forEach(function (p) {
+              var ps = p.s || 1;
+              g.globalAlpha = Math.max(0, p.life / p.max);
+              g.fillStyle = "#fff3c4";
+              g.fillRect(p.x - 4 * ps, p.y - ps, 8 * ps, 2 * ps);
+              g.fillRect(p.x - ps, p.y - 4 * ps, 2 * ps, 8 * ps);
+            });
+            g.globalAlpha = 1;
+          } });
+        entities.sort(function (a, b) {
+          return (a.y - b.y) || (a.seq - b.seq);
         });
-        g.globalAlpha = 1;
-        /* profondità: gli alberi con la base più in basso dei
-           piedi sono in primo piano e coprono pelato, laser e
-           bagliore che gli passano dietro; quelli più in alto
-           restano sullo sfondo e il pelato li copre passando
-           davanti */
-        drawMainMenuForegroundTrees(g, w, h, hero, sw, sh, bob, scaleF);
+        entities.forEach(function (e) { e.draw(); });
       }
       function mainMenuAnimFrame(ts) {
         if (!document.getElementById("menu-scene").classList.contains("show")) {
