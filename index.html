@@ -894,6 +894,46 @@
         #title-rays, #title-pelato, #title-shadow { animation: none; }
         #press-play { animation: none; }
       }
+
+      /* Scritte sui pulsanti in stile pixel: Press Start 2P
+         maiuscolo come il titolo. Solo font e dimensioni (il
+         pixel è molto largo, ~1em a carattere): colori, sfondi
+         e bordi di ogni pulsante restano quelli di prima. */
+      .big-btn, #restart, .progress-btn, .outfit-chip, .pin-key {
+        font-family: "Press Start 2P", "Courier New", monospace;
+        font-weight: 400; text-transform: uppercase;
+        letter-spacing: 0; line-height: 1.5;
+      }
+      .big-btn { font-size: 11px; }
+      #restart { font-size: 12px; }
+      #main-menu .menu-actions .big-btn { font-size: 13px; }
+      .menu-actions .big-btn, .pause-actions .big-btn { font-size: 11px; }
+      #chapters-back { font-size: 9.5px; }
+      .progress-btn { font-size: 9px; }
+      .outfit-chip { font-size: 9.5px; padding: 9px 12px; }
+      /* Azioni personalizza su una riga: testi lunghi, font piccolo */
+      #outfit-actions .big-btn { font-size: 7.5px; }
+      #outfit-actions #outfit-done { font-size: 8.5px; }
+      @media (max-width: 380px) {
+        #outfit-actions .big-btn { font-size: 7px; }
+        #outfit-actions #outfit-done { font-size: 8px; }
+        #main-menu .menu-actions .big-btn { font-size: 12px; }
+      }
+      .pin-key { font-size: 18px; }
+      .pin-key.pin-cancel { font-size: 10px; }
+      .pin-key.pin-delete { font-size: 16px; }
+      /* Carte bonus (sono pulsanti): nome e livello pixel,
+         descrizione resta nel font normale per leggerla bene */
+      .choice-name {
+        font-family: "Press Start 2P", "Courier New", monospace;
+        font-weight: 400; text-transform: uppercase;
+        font-size: 11px; line-height: 1.5;
+      }
+      .choice-lvl {
+        font-family: "Press Start 2P", "Courier New", monospace;
+        font-weight: 400; text-transform: uppercase;
+        font-size: 8px; line-height: 1.5;
+      }
     </style>
   </head>
   <body>
