@@ -528,6 +528,18 @@
         background: linear-gradient(180deg, #4db8e8 0%, #aee3ff 55%, #7ec850 100%);
       }
       #menu-scene.show { display: block; }
+      /* Ospiti del menu (pellicano e granchio): canvas in primo
+         piano sopra pannelli e pulsanti delle schermate con lo
+         sfondo animato, così restano sempre visibili quando
+         passano; non intercetta mai i tocchi. Sta sotto titolo,
+         PIN e God menu (z-index 40/45) */
+      #menu-guests {
+        position: fixed; top: 0; left: 0; z-index: 35;
+        width: 100vw; height: 100vh; height: 100lvh; height: var(--app-height, 100lvh);
+        display: none; pointer-events: none;
+        image-rendering: pixelated;
+      }
+      #menu-guests.show { display: block; }
       #main-menu, #menu, #options, #changelog, #customize { background: transparent; }
       /* Capitoli: pannello scuro semitrasparente dietro titolo e card */
       #menu .panel {
@@ -1039,6 +1051,8 @@
       <canvas id="main-menu-bg" aria-hidden="true"></canvas>
       <canvas id="main-menu-anim" aria-hidden="true"></canvas>
     </div>
+    <!-- Pellicano e granchio di passaggio, davanti ai pulsanti -->
+    <canvas id="menu-guests" aria-hidden="true"></canvas>
 
     <div id="menu" class="overlay" role="dialog" aria-modal="true" aria-labelledby="menu-title">
       <div class="panel">
@@ -1123,6 +1137,7 @@
           <div class="changelog-entry">
             <h3 class="changelog-date">24/12/26</h3>
             <p>- aggiunto il colpo critico</p>
+            <p>- pellicano e granchio di passaggio nel menu</p>
           </div>
           <div class="changelog-entry">
             <h3 class="changelog-date">23/12/26</h3>
@@ -8171,6 +8186,16 @@
       var mainMenuAnimId = null, mainMenuAnimLast = 0;
       var mainMenuHero = null, mainMenuLasers = [], mainMenuSparkles = [];
       var mainMenuLaserTimer = 0.35, mainMenuAnimW = 0, mainMenuAnimH = 0;
+      /* Ospiti di passaggio nel menu: ogni tanto il pellicano
+         attraversa lo schermo volando e il granchio sbuca da un
+         lato sull'erba ed esce dal basso (o viceversa). Sono
+         disegnati su #menu-guests, davanti a pannelli e pulsanti
+         ma senza intercettare i tocchi. Intervalli variabili e
+         mai troppo frequenti; se uno è già in scena l'altro
+         aspetta, così non passano sempre insieme */
+      var menuPelican = null, menuCrab = null;
+      var menuPelicanTimer = 3 + Math.random() * 2.5;
+      var menuCrabTimer = 8 + Math.random() * 4;
       /* Zona dei piedi: solo sul pascolo, sotto l'orizzonte
          dell'erba (0.62 dell'altezza, come in drawTitleBg sunny)
          con un margine perché anche l'ombra resti sull'erba */
@@ -8547,6 +8572,187 @@
           });
         }
       }
+
+      function menuGuestReducedMotion() {
+        return !!(window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      }
+      function clearMenuGuests() {
+        var c = document.getElementById("menu-guests");
+        if (c && c.width && c.height) {
+          c.getContext("2d").clearRect(0, 0, c.width, c.height);
+        }
+      }
+      function resetMenuGuests() {
+        menuPelican = null;
+        menuCrab = null;
+        menuPelicanTimer = 3 + Math.random() * 2.5;
+        menuCrabTimer = 8 + Math.random() * 4;
+        clearMenuGuests();
+      }
+      /* Pellicano: entra da un lato, attraversa tutto lo schermo
+         con un leggero arco e un'ondulazione, ed esce dall'altro */
+      function spawnMenuPelican(w, h) {
+        var fromLeft = Math.random() < 0.5;
+        var y0 = h * (0.15 + Math.random() * 0.26);
+        var y1 = clamp(y0 + (Math.random() - 0.5) * h * 0.24,
+                       h * 0.12, h * 0.52);
+        menuPelican = {
+          dir: fromLeft ? "right" : "left",
+          x: fromLeft ? -90 : w + 90,
+          y: y0, y0: y0, y1: y1,
+          vx: (fromLeft ? 1 : -1) * clamp(w / 5.2, 95, 215),
+          flap: Math.random() * 4,
+          phase: Math.random() * Math.PI * 2
+        };
+      }
+      /* Granchio: curva di Bézier (stessi campi del pelato del
+         menu, così riusa mainMenuBezierPoint/mainMenuLegLength)
+         da un lato all'uscita in basso, o dal basso a un lato.
+         Tra diverse candidate tiene quella che taglia meno i
+         tronchi degli alberi, così li aggira sull'erba */
+      function spawnMenuCrab(w, h) {
+        var sideToBottom = Math.random() < 0.5;
+        var fromLeft = Math.random() < 0.5;
+        var margin = 70;
+        var best = null, bestScore = 1e9;
+        for (var i = 0; i < 12; i++) {
+          var sideY = h * (0.70 + Math.random() * 0.18);
+          var bottomX = w * (0.16 + Math.random() * 0.68);
+          var sideX = fromLeft ? -margin : w + margin;
+          var inward = fromLeft ? 1 : -1;
+          var cand = sideToBottom ? {
+            sx: sideX, sy: sideY,
+            c1x: sideX + inward * w * (0.24 + Math.random() * 0.16),
+            c1y: sideY + (Math.random() - 0.35) * h * 0.05,
+            c2x: bottomX + (Math.random() - 0.5) * w * 0.10,
+            c2y: sideY + (h - sideY) * (0.35 + Math.random() * 0.25),
+            tx: bottomX, ty: h + margin
+          } : {
+            sx: bottomX, sy: h + margin,
+            c1x: bottomX + (Math.random() - 0.5) * w * 0.10,
+            c1y: h * (0.80 + Math.random() * 0.08),
+            c2x: sideX + inward * w * (0.24 + Math.random() * 0.16),
+            c2y: sideY + (Math.random() - 0.5) * h * 0.05,
+            tx: sideX, ty: sideY
+          };
+          var penalty = 0;
+          for (var k = 1; k < 24; k++) {
+            var pt = mainMenuBezierPoint(cand, k / 24);
+            if (pt.y > h * 0.62 && pt.y < h + 10) {
+              penalty += mainMenuTrunkPenetration(w, h, pt.x, pt.y, -4);
+            }
+          }
+          var score = penalty * 10 + Math.random() * 0.35;
+          if (score < bestScore) { bestScore = score; best = cand; }
+          if (penalty <= 0 && i >= 3) break;
+        }
+        best.legT = 0;
+        best.legLen = mainMenuLegLength(best);
+        best.speed = clamp(w * 0.20, 74, 150) *
+                     (0.9 + Math.random() * 0.25);
+        best.walk = Math.random() * 2;
+        best.x = best.sx; best.y = best.sy;
+        best.dir = "down";
+        menuCrab = best;
+      }
+      /* Aggiorna e disegna pellicano e granchio sul canvas in
+         primo piano. Con movimento ridotto non compaiono proprio */
+      function stepMenuGuests(dt, w, h, dpr) {
+        var c = document.getElementById("menu-guests");
+        if (!c) return;
+        if (menuGuestReducedMotion()) {
+          if (menuPelican || menuCrab) resetMenuGuests();
+          else clearMenuGuests();
+          return;
+        }
+        if (dt <= 0) return;
+        if (c.width !== Math.round(w * dpr) ||
+            c.height !== Math.round(h * dpr)) {
+          c.width = Math.round(w * dpr);
+          c.height = Math.round(h * dpr);
+        }
+        /* arrivi sfalsati: chi è già in scena fa aspettare l'altro */
+        if (!menuPelican) {
+          menuPelicanTimer -= dt;
+          if (menuPelicanTimer <= 0) {
+            if (menuCrab) menuPelicanTimer = 3 + Math.random() * 3;
+            else spawnMenuPelican(w, h);
+          }
+        }
+        if (!menuCrab) {
+          menuCrabTimer -= dt;
+          if (menuCrabTimer <= 0) {
+            if (menuPelican) menuCrabTimer = 3 + Math.random() * 3;
+            else spawnMenuCrab(w, h);
+          }
+        }
+        var g = c.getContext("2d");
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.clearRect(0, 0, w, h);
+        g.imageSmoothingEnabled = false;
+
+        if (menuCrab) {
+          var crab = menuCrab;
+          var depthF = 0.62 + 0.66 * mainMenuDepth(w, h, clamp(crab.y, 0, h));
+          crab.legT += crab.speed * depthF * dt / crab.legLen;
+          crab.walk += dt * 10;
+          if (crab.legT >= 1) {
+            menuCrab = null;
+            menuCrabTimer = 15 + Math.random() * 14;
+          } else {
+            var cp = mainMenuBezierPoint(crab, crab.legT);
+            crab.x = cp.x; crab.y = cp.y;
+            if (cp.dy < -Math.abs(cp.dx) * 0.85) crab.dir = "up";
+            else if (Math.abs(cp.dx) > Math.abs(cp.dy) * 0.55) {
+              crab.dir = cp.dx > 0 ? "right" : "left";
+            } else crab.dir = "down";
+            var cScale = clamp(Math.min(w, h) / 150, 3, 4.6) * depthF * 0.82;
+            var cFrame = Math.floor(crab.walk) % 2 === 0 ? 1 : 2;
+            var cSprite = CRAB_SPRITES[crab.dir][cFrame];
+            var cw = cSprite.width * cScale, ch = cSprite.height * cScale;
+            var cBob = cFrame === 1 ? -1.6 * depthF : 0;
+            /* ombra a terra sotto il guscio */
+            g.fillStyle = "rgba(23,48,15,0.30)";
+            g.beginPath();
+            g.ellipse(crab.x, crab.y + 2 * depthF,
+                      cw * 0.40, cw * 0.12, 0, 0, Math.PI * 2);
+            g.fill();
+            g.drawImage(cSprite, Math.round(crab.x - cw / 2),
+                        Math.round(crab.y - ch + cBob), cw, ch);
+          }
+        }
+
+        if (menuPelican) {
+          var pel = menuPelican;
+          pel.x += pel.vx * dt;
+          pel.flap += dt * 9;
+          pel.phase += dt * 2.1;
+          var travel = clamp((pel.vx > 0 ? pel.x + 90 : w + 90 - pel.x) /
+                             (w + 180), 0, 1);
+          pel.y = pel.y0 + (pel.y1 - pel.y0) * travel -
+                  Math.sin(travel * Math.PI) * h * 0.035 +
+                  Math.sin(pel.phase) * 5;
+          if (pel.x < -110 || pel.x > w + 110) {
+            menuPelican = null;
+            menuPelicanTimer = 13 + Math.random() * 13;
+          } else {
+            var pScale = clamp(Math.min(w, h) / 165, 2.4, 3.6);
+            var pSeq = [0, 1, 2, 1];
+            var pSprite = PELICAN_SPRITES[pel.dir][
+              pSeq[Math.floor(pel.flap) % 4]];
+            var pw = pSprite.width * pScale, ph = pSprite.height * pScale;
+            /* ombra del volo, spostata in basso a destra */
+            g.fillStyle = "rgba(23,48,15,0.20)";
+            g.beginPath();
+            g.ellipse(pel.x + pw * 0.14, pel.y + ph * 0.95,
+                      pw * 0.34, ph * 0.20, 0, 0, Math.PI * 2);
+            g.fill();
+            g.drawImage(pSprite, Math.round(pel.x - pw / 2),
+                        Math.round(pel.y - ph / 2), pw, ph);
+          }
+        }
+      }
       function stepMainMenuAnim(dt) {
         var bg = document.getElementById("main-menu-bg");
         var c = document.getElementById("main-menu-anim");
@@ -8755,6 +8961,8 @@
           return (a.y - b.y) || (a.seq - b.seq);
         });
         entities.forEach(function (e) { e.draw(); });
+        /* pellicano e granchio in primo piano, davanti ai pulsanti */
+        stepMenuGuests(dt, w, h, dpr);
       }
       function mainMenuAnimFrame(ts) {
         if (!document.getElementById("menu-scene").classList.contains("show")) {
@@ -8792,10 +9000,13 @@
          e si ferma solo in partita e sulla schermata titolo */
       function showMenuScene() {
         document.getElementById("menu-scene").classList.add("show");
+        document.getElementById("menu-guests").classList.add("show");
         startMainMenuAnim();
       }
       function hideMenuScene() {
         document.getElementById("menu-scene").classList.remove("show");
+        document.getElementById("menu-guests").classList.remove("show");
+        resetMenuGuests();
         stopMainMenuAnim();
       }
       function refreshMenuSceneOutfit() {
