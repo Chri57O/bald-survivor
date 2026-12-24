@@ -1144,6 +1144,7 @@
             <p>- aggiunto il colpo critico</p>
             <p>- pellicano e granchio di passaggio nel menu</p>
             <p>- il granchio aggira gli alberi, il pellicano a volte lascia un ricordino</p>
+            <p>- freccetta al bordo schermo verso mini-boss e boss fuori vista</p>
           </div>
           <div class="changelog-entry">
             <h3 class="changelog-date">23/12/26</h3>
@@ -8938,14 +8939,41 @@
                sposta di lato; più vola alto, più l'ombra è lontana
                da lui, piccola e trasparente */
             var altitude = clamp((h * 0.62 - pel.y) / (h * 0.50), 0, 1);
+            var shadowX = pel.x + pw * (0.08 + 0.22 * altitude);
             var shadowY = h * (0.67 + 0.17 * altitude);
             var shadowRx = pw * (0.32 - 0.13 * altitude);
+            var shadowRy = shadowRx * 0.30;
             g.fillStyle = "rgba(23,48,15," +
               (0.24 - 0.12 * altitude).toFixed(3) + ")";
             g.beginPath();
-            g.ellipse(pel.x + pw * (0.08 + 0.22 * altitude), shadowY,
-                      shadowRx, shadowRx * 0.30, 0, 0, Math.PI * 2);
+            g.ellipse(shadowX, shadowY,
+                      shadowRx, shadowRy, 0, 0, Math.PI * 2);
             g.fill();
+            /* L'ombra sta a terra, quindi resta sempre dietro
+               agli alberi: il pellicano è su un canvas separato
+               sopra la scena (davanti ai pulsanti nel menu
+               principale), perciò gli alberi che incrociano
+               l'ellisse vanno ridisegnati sopra, ritagliati
+               sull'ellisse stessa, così tronchi e chiome la coprono
+               senza coprire i pulsanti intorno. Ordine per
+               profondità (base del tronco) come nella scena,
+               così tra due alberi sovrapposti non si ribalta
+               mai chi sta davanti. Il pellicano invece si
+               disegna dopo, e resta davanti a tutto */
+            g.save();
+            g.beginPath();
+            g.ellipse(shadowX, shadowY,
+                      shadowRx, shadowRy, 0, 0, Math.PI * 2);
+            g.clip();
+            mainMenuTreeList(w, h).slice().sort(function (a, b) {
+              return a.y - b.y;
+            }).forEach(function (t) {
+              if (Math.abs(t.x - shadowX) > t.canopyHalfW + shadowRx) return;
+              if (shadowY + shadowRy < t.canopyTop ||
+                  shadowY - shadowRy > t.y) return;
+              drawMainMenuTree(g, t, dpr);
+            });
+            g.restore();
             g.drawImage(pSprite, Math.round(pel.x - pw / 2),
                         Math.round(pel.y - ph / 2), pw, ph);
           }
@@ -9308,6 +9336,10 @@
       var bossWrapEl = document.getElementById("boss-wrap");
       var bossFillEl = document.getElementById("boss-fill");
       var bossLabelEl = document.getElementById("boss-label");
+      var hudEl = document.getElementById("hud");
+      /* bordo inferiore dell'HUD in px CSS: la freccetta verso
+         mini-boss/boss si aggancia sotto, mai sopra le barre */
+      var hudBottomCss = 150;
       var hudCache = {};
       function setHud(key, el, prop, value) {
         if (hudCache[key] !== value) { hudCache[key] = value; el[prop] = value; }
@@ -9420,6 +9452,7 @@
           shampooFillEl.className = shampooTimer <= 2 ? "urgent" : "";
           shampooWrapEl.setAttribute("aria-valuenow", shampooPct);
         }
+        hudBottomCss = hudEl.offsetTop + hudEl.offsetHeight;
       }
 
       /* ============================ Canvas ============================ */
@@ -16492,6 +16525,78 @@
         updateFx(dt);
       }
 
+      /* Freccetta al bordo schermo verso mini-boss e boss fuori
+         vista (tutti i capitoli): badge pixel col teschio e punta
+         nella direzione del bersaglio, ambra per il mini-boss e
+         rossa per il boss. Sta sul canvas, quindi sotto HUD e
+         analogico (elementi DOM), e il suo centro è agganciato
+         sotto l'HUD e dentro i bordi, così non copre né le barre
+         né la zona del pollice in basso. Sparisce appena lo
+         sprite entra davvero in vista: dall'alto conta solo
+         sotto l'HUD, dove si vede per davvero */
+      function drawBossArrow(camX, camY, ds) {
+        if (gameState !== "playing" || bossDeath) return;
+        var e = currentBoss;
+        if (!e || e.dead || e.hp <= 0 || !viewW || !viewH) return;
+        var sprite = ENEMY_SPRITES[e.type] && ENEMY_SPRITES[e.type][0];
+        if (!sprite) return;
+        var persp = currentChapter === 7 ? cinemaScale(e.y) : 1;
+        var ew = sprite.width * e.scale * persp;
+        var eh = sprite.height * e.scale * persp;
+        /* coordinate schermo in px CSS */
+        var f = ds / (canvas.width / viewW);
+        var cx = (e.x - camX) * f;
+        var cy = (e.y - eh / 2 - camY) * f;
+        var left = cx - ew * f / 2, right = cx + ew * f / 2;
+        var top = cy - eh * f / 2, bottom = cy + eh * f / 2;
+        if (right > 12 && left < viewW - 12 &&
+            bottom > hudBottomCss + 4 && top < viewH - 12) return;
+        var ax = clamp(cx, 36, Math.max(36, viewW - 36));
+        var ay = clamp(cy, hudBottomCss + 34,
+                       Math.max(hudBottomCss + 34, viewH - 42));
+        var ang = Math.atan2(cy - ay, cx - ax);
+        var color = e.boss ? "#e64545" : "#ffb703";
+        var bob = Math.sin(elapsed * 4.5) * 1.5;
+        ctx.setTransform(canvas.width / viewW, 0, 0,
+                         canvas.width / viewW, 0, 0);
+        ctx.save();
+        ctx.translate(Math.round(ax), Math.round(ay));
+        /* punta pixel nella direzione del bersaglio, con
+           contorno scuro; il badge col teschio resta dritto */
+        ctx.save();
+        ctx.rotate(ang);
+        ctx.translate(20 + bob, 0);
+        ctx.fillStyle = "rgba(10,16,24,0.85)";
+        ctx.beginPath();
+        ctx.moveTo(-4, -10); ctx.lineTo(13, 0); ctx.lineTo(-4, 10);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = color;
+        ctx.fillRect(-2, -8, 3, 16);
+        ctx.fillRect(1, -6, 3, 12);
+        ctx.fillRect(4, -4, 3, 8);
+        ctx.fillRect(7, -2, 3, 4);
+        ctx.fillRect(10, -1, 2, 2);
+        ctx.restore();
+        /* badge a gradini: bordo colorato, fondo scuro */
+        ctx.fillStyle = color;
+        ctx.fillRect(-15, -17, 30, 34);
+        ctx.fillRect(-17, -15, 34, 30);
+        ctx.fillStyle = "rgba(16,26,36,0.82)";
+        ctx.fillRect(-13, -15, 26, 30);
+        ctx.fillRect(-15, -13, 30, 26);
+        /* teschio pixel */
+        ctx.fillStyle = "#f2f7e8";
+        ctx.fillRect(-6, -9, 12, 10);
+        ctx.fillRect(-4, 1, 8, 5);
+        ctx.fillStyle = "#16222e";
+        ctx.fillRect(-4, -5, 3, 4);
+        ctx.fillRect(1, -5, 3, 4);
+        ctx.fillRect(-1, -1, 2, 2);
+        ctx.fillRect(-2, 3, 1, 3);
+        ctx.fillRect(1, 3, 1, 3);
+        ctx.restore();
+      }
+
       function draw() {
         var bdZoom = bossDeath ? 1 + 0.18 * easeInOut(bossDeath.t / BOSS_DEATH_PAN) : 1;
         var ds = scale * bdZoom;
@@ -16778,6 +16883,9 @@
           ctx.fillRect(f.x, f.y, f.size, f.size);
         });
         ctx.globalAlpha = 1;
+        /* sopra lo scenario (buio del Cinema compreso), sotto
+           HUD e analogico che sono elementi DOM */
+        drawBossArrow(camX, camY, ds);
       }
 
       function loop(now) {
