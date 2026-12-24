@@ -1033,14 +1033,12 @@
     <div id="victory" class="overlay" role="dialog" aria-modal="true" aria-labelledby="victory-title">
       <div class="panel">
         <h2 id="victory-title">Capitolo completato!</h2>
-        <p id="win-desc">Lo Yeti è scappato tra le vette: la montagna è di nuovo libera e la pelata brilla.</p>
         <div id="win-stats">
           <div class="go-stat"><b id="win-time">0:00</b><span>Tempo</span></div>
           <div class="go-stat"><b id="win-kills">0</b><span>Nemici KO</span></div>
           <div class="go-stat"><b id="win-level">1</b><span>Livello</span></div>
           <div class="go-stat"><b id="win-hp">0</b><span>Vita rimasta</span></div>
         </div>
-        <p id="win-next" style="margin-bottom:18px"></p>
         <div class="btn-row">
           <button id="win-restart" class="big-btn" type="button">Rigioca</button>
           <button id="win-menu" class="big-btn secondary" type="button">Capitoli</button>
@@ -7115,32 +7113,6 @@
           progress.unlocked = currentChapter + 1;
         }
         saveProgress();
-        document.getElementById("win-desc").textContent = currentChapter === 7
-          ? "Titoli di coda: il Cinema è tuo e la pelata brilla alla luce del proiettore."
-          : currentChapter === 6
-          ? "Romolo è arrivato secondo: la Goldbet è tua e la pelata brilla sotto le luci della sala."
-          : currentChapter === 5
-          ? "La Vecchia Bastarda ha chiuso la cassa: il Fornaio di Lomazzo è tuo e la pelata brilla in via Monte Generoso."
-          : currentChapter === 4
-          ? "Marco è andato in panchina: il CSC è tuo e la pelata brilla sotto il sole di Carbonate."
-          : currentChapter === 3
-          ? "Il Rasoio a 3 testine si è scaricato: la barberia è libera e la pelata riflette le lampade come uno specchio."
-          : currentChapter === 2
-          ? "Il Gigante Elettrico è in cortocircuito: l'arena è tua e la corona brilla sulla pelata."
-          : "Lo Yeti è scappato tra le vette: la montagna è di nuovo libera e la pelata brilla.";
-        document.getElementById("win-next").textContent = currentChapter === 7
-          ? "Coming soon... il prossimo capitolo è in lavorazione!"
-          : currentChapter === 6
-          ? "Capitolo 7 · Cinema — ti aspetta nel menu capitoli!"
-          : currentChapter === 5
-          ? "Capitolo 6 · Goldbet — ti aspetta nel menu capitoli!"
-          : currentChapter === 4
-          ? "Capitolo 5 · Vecchia Bastarda — ti aspetta nel menu capitoli!"
-          : currentChapter === 3
-          ? "Capitolo 4 · CSC — ti aspetta nel menu capitoli!"
-          : currentChapter === 2
-          ? "Capitolo 3 · Parrucchiere — ti aspetta nel menu capitoli!"
-          : "Capitolo 2 · Clash Royale — ti aspetta nel menu capitoli!";
         document.getElementById("win-time").textContent = formatTime(gameTime);
         document.getElementById("win-kills").textContent = kills;
         document.getElementById("win-level").textContent = level;
