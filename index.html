@@ -234,6 +234,42 @@
         text-shadow: 0 1px 3px rgba(0,0,0,0.8);
       }
       #shampoo-label svg { flex: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.6)); }
+      /* Barra Luce del Gufo (solo capitolo 8): percentuale di danno
+         del raggio, si ricarica sotto i lampioni */
+      #light-wrap {
+        position: relative; display: none;
+        width: min(230px, 56vw); height: 20px;
+        margin: 7px auto 0;
+        background: rgba(20, 32, 42, 0.78);
+        border: 2px solid rgba(255,217,77,0.65);
+        border-radius: 999px; overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.30);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      #light-wrap.show { display: block; }
+      /* Sotto il fascio di un lampione la barra si illumina */
+      #light-wrap.charging {
+        border-color: #ffe9b0;
+        box-shadow: 0 0 0 2px rgba(255,217,77,0.35),
+                    0 0 18px rgba(255,205,110,0.80);
+      }
+      #light-fill {
+        height: 100%; width: 100%;
+        background: linear-gradient(90deg, #f2a007, #ffd94d 65%, #fff3b0);
+      }
+      #light-fill.low { background: linear-gradient(90deg, #c2410c, #f97316); }
+      #light-fill.charging { animation: light-charge 0.45s ease-in-out infinite alternate; }
+      @keyframes light-charge {
+        from { filter: brightness(1); opacity: 0.85; }
+        to { filter: brightness(1.5); opacity: 1; }
+      }
+      #light-label {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center; gap: 5px;
+        color: #ffffff; font-size: 12px; font-weight: 800;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+      }
+      #light-label svg { flex: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.6)); }
       /* Barra progresso capitolo con tacche mini-boss / boss */
       #chapter-wrap {
         position: relative; height: 12px; margin-top: 6px; margin-right: 56px;
@@ -308,12 +344,23 @@
       .chapter-card.bakery { background: linear-gradient(180deg,#8e2b1e,#5c1a12); border-color:#f2c94c; color:#fff6e8; }
       .chapter-card.goldbet { background: linear-gradient(180deg,#123a7a,#0a1f45); border-color:#f2c94c; color:#fff6e8; }
       .chapter-card.cinema { background: linear-gradient(180deg,#3a0f1e,#160812); border-color:#c22e3e; color:#fff0e6; }
+      .chapter-card.gufo { background: linear-gradient(180deg,#234d2a,#14291a); border-color:#e8b34b; color:#fff6e0; }
       /* Avviso del buio al Cinema: ben leggibile sopra la sala scura */
       body.cinema-chapter #hint {
         background: rgba(20, 5, 12, 0.90); color: #fff6e8;
         border: 2px solid rgba(242, 201, 76, 0.80);
         font-size: 16px; font-weight: 800; line-height: 1.25;
         padding: 11px 18px; box-shadow: 0 6px 22px rgba(0,0,0,0.55);
+      }
+      /* Avviso lampioni al Gufo: stessa leggibilità, sotto la
+         barra Luce (che allunga l'HUD) e senza bloccare il gioco */
+      body.gufo-chapter #hint {
+        top: calc(144px + env(safe-area-inset-top, 0px));
+        background: rgba(16, 26, 18, 0.92); color: #fff6e0;
+        border: 2px solid rgba(255, 217, 77, 0.85);
+        font-size: 16px; font-weight: 800; line-height: 1.3;
+        padding: 11px 18px; border-radius: 22px;
+        box-shadow: 0 6px 22px rgba(0,0,0,0.55);
       }
       .chapter-card.locked {
         background: linear-gradient(180deg,#d7dde2,#aeb9c2);
@@ -562,6 +609,7 @@
       .chapter-card.bakery { background: linear-gradient(180deg, rgba(142,43,30,0.90), rgba(92,26,18,0.90)); }
       .chapter-card.goldbet { background: linear-gradient(180deg, rgba(18,58,122,0.90), rgba(10,31,69,0.90)); }
       .chapter-card.cinema { background: linear-gradient(180deg, rgba(58,15,30,0.90), rgba(22,8,18,0.90)); }
+      .chapter-card.gufo { background: linear-gradient(180deg, rgba(35,77,42,0.90), rgba(20,41,26,0.90)); }
       .chapter-card.locked { background: linear-gradient(180deg, rgba(215,221,226,0.90), rgba(174,185,194,0.90)); }
       .chapter-card.coming-soon { background: linear-gradient(180deg, rgba(43,52,66,0.90), rgba(23,30,41,0.90)); }
       /* Opzioni e Changelog: carta crema semitrasparente */
@@ -734,7 +782,8 @@
       #pause-btn:active { transform: scale(0.94); }
       #pause-btn:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
       /* In pausa anche le pulsazioni CSS delle barrette si fermano */
-      body.paused #form-fill.urgent, body.paused #shampoo-fill.urgent {
+      body.paused #form-fill.urgent, body.paused #shampoo-fill.urgent,
+      body.paused #light-fill.charging {
         animation-play-state: paused;
       }
       /* Pannello pausa: stessa carta crema delle scelte bonus */
@@ -906,7 +955,7 @@
 
       @media (prefers-reduced-motion: reduce) {
         .choice-card, #restart, #xp-fill, #hp-fill { transition: none; }
-        #form-fill.urgent, #shampoo-fill.urgent { animation: none; }
+        #form-fill.urgent, #shampoo-fill.urgent, #light-fill.charging { animation: none; }
         #title-rays, #title-pelato, #title-shadow { animation: none; }
         #press-play { animation: none; }
       }
@@ -972,6 +1021,10 @@
         </div>
         <div id="timer" class="pill">0:00</div>
         <div id="kills" class="pill">KO 0</div>
+      </div>
+      <div id="light-wrap" role="progressbar" aria-label="Luce: danno del raggio" aria-valuemin="20" aria-valuemax="100" aria-valuenow="100">
+        <div id="light-fill"></div>
+        <span id="light-label"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><g stroke="#ffd94d" stroke-width="1.6" stroke-linecap="round"><line x1="7" y1="0.5" x2="7" y2="2.6"/><line x1="7" y1="11.4" x2="7" y2="13.5"/><line x1="0.5" y1="7" x2="2.6" y2="7"/><line x1="11.4" y1="7" x2="13.5" y2="7"/><line x1="2.4" y1="2.4" x2="3.9" y2="3.9"/><line x1="10.1" y1="10.1" x2="11.6" y2="11.6"/><line x1="11.6" y1="2.4" x2="10.1" y2="3.9"/><line x1="3.9" y1="10.1" x2="2.4" y2="11.6"/></g><circle cx="7" cy="7" r="2.7" fill="#ffe9b0"/></svg><span id="light-text">Luce 100%</span></span>
       </div>
       <div id="boss-wrap" role="progressbar" aria-label="Vita del boss" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
         <div id="boss-fill"></div>
@@ -1097,6 +1150,11 @@
             <div class="chapter-name" id="chapter-name-7">Cinema</div>
             <button id="play-7" class="big-btn" type="button">Gioca</button>
           </div>
+          <div class="chapter-card gufo" id="chapter-card-8">
+            <canvas class="chapter-thumb" id="chapter-thumb-8" width="880" height="400" aria-hidden="true"></canvas>
+            <div class="chapter-name" id="chapter-name-8">Gufo</div>
+            <button id="play-8" class="big-btn" type="button">Gioca</button>
+          </div>
           <div class="chapter-card coming-soon" aria-hidden="true">
             <div class="coming-soon-text">Coming soon...</div>
           </div>
@@ -1137,6 +1195,10 @@
       <div class="panel">
         <h2 id="changelog-title">Changelog</h2>
         <div class="changelog-scroll" id="changelog-scroll" tabindex="0" aria-label="Novità degli aggiornamenti">
+          <div class="changelog-entry">
+            <h3 class="changelog-date">26/12/26</h3>
+            <p>- Aggiunto nuovo capitolo</p>
+          </div>
           <div class="changelog-entry">
             <h3 class="changelog-date">23/12/26</h3>
             <p>- Aggiunti 2 nuovi capitoli</p>
@@ -4408,6 +4470,504 @@
         g.restore();
       }
 
+      function drawBirraSprite(g, frame) {
+        /* boccale di birra: vetro rigato, birra ambrata, schiuma
+           che trabocca e manico a destra */
+        g.save(); g.translate(21, 24);
+        /* manico */
+        g.strokeStyle = "#c7cfd6"; g.lineWidth = 4.4;
+        g.beginPath(); g.arc(13.5, 1, 7.5, -1.25, 1.25); g.stroke();
+        g.strokeStyle = "#8d99a4"; g.lineWidth = 1.6;
+        g.beginPath(); g.arc(13.5, 1, 7.5, -1.25, 1.25); g.stroke();
+        /* corpo del boccale */
+        rrFill(g, -14, -11, 25, 30, 3, "#e8a812");
+        rrFill(g, -14, -11, 25, 30, 3, "rgba(255,255,255,0.10)");
+        g.fillStyle = "#c97e0a"; g.fillRect(-14, 8, 25, 11);
+        g.fillStyle = "#f6c94c"; g.fillRect(-12.5, -9, 5, 26);
+        /* rigature verticali del vetro */
+        g.fillStyle = "rgba(122,63,6,0.55)";
+        [-8, -3, 2, 7].forEach(function (rx) { g.fillRect(rx, -8, 1.7, 25); });
+        /* bollicine che salgono, diverse nei due frame */
+        g.fillStyle = "rgba(255,243,196,0.9)";
+        var bub = frame ? [[-9, 2], [-1, -4], [5, 5], [8, -1]]
+                        : [[-6, 6], [1, 0], [7, 9], [-10, -3]];
+        bub.forEach(function (bp) {
+          g.beginPath(); g.arc(bp[0], bp[1], 1.5, 0, Math.PI * 2); g.fill();
+        });
+        /* base spessa del vetro */
+        rrFill(g, -14.5, 15.5, 26, 4.6, 2, "#d9e4ea");
+        g.strokeStyle = "#8d99a4"; g.lineWidth = 1.4;
+        g.strokeRect(-14, -11, 25, 30);
+        /* schiuma che trabocca */
+        g.fillStyle = "#ffffff";
+        [[-12, -13, 6.4], [-5, -16, 7.4], [3, -15.5, 7], [9.5, -12.5, 5.6],
+         [-9, -9, 4.6], [6, -8.5, 4.2]].forEach(function (fp) {
+          g.beginPath(); g.arc(fp[0], fp[1], fp[2], 0, Math.PI * 2); g.fill();
+        });
+        g.fillStyle = "#f2e7d3";
+        g.fillRect(-13.5, -10 + (frame ? 3.5 : 0), 3.4, frame ? 8 : 5);
+        g.fillRect(7.5, -10 + (frame ? 0 : 3), 3.2, frame ? 5 : 8);
+        angryEyes(g, -1.5, 3, 4.4, 1.25);
+        g.restore();
+      }
+      function drawDrinkSprite(g, frame) {
+        /* drink in calice: liquido rosa-arancio, fetta d'arancia,
+           lime, ciliegia e cannuccia a righe */
+        g.save(); g.translate(21, 24);
+        /* cannuccia */
+        g.strokeStyle = "#ffffff"; g.lineWidth = 3.2; g.lineCap = "round";
+        g.beginPath(); g.moveTo(4, -8); g.lineTo(13, -21); g.stroke();
+        g.strokeStyle = "#c22e3e"; g.lineWidth = 3.2;
+        g.beginPath(); g.moveTo(7.6, -14.5); g.lineTo(10, -18); g.stroke();
+        g.beginPath(); g.moveTo(11.4, -20); g.lineTo(13, -21.4); g.stroke();
+        /* fetta d'arancia a sinistra, lime a destra */
+        discFill(g, -13, -13, 6.6, "#f07818");
+        discFill(g, -13, -13, 4.8, "#ffb35c");
+        g.strokeStyle = "#f07818"; g.lineWidth = 1.3;
+        g.beginPath();
+        g.moveTo(-17.5, -13); g.lineTo(-8.5, -13);
+        g.moveTo(-13, -17.5); g.lineTo(-13, -8.5); g.stroke();
+        discFill(g, 12.5, -11, 5.4, "#57a639");
+        discFill(g, 12.5, -11, 3.8, "#a8d86e");
+        /* calice */
+        g.beginPath();
+        g.moveTo(-13, -11); g.quadraticCurveTo(-12, 4, -3.5, 7);
+        g.lineTo(3.5, 7); g.quadraticCurveTo(12, 4, 13, -11);
+        g.closePath();
+        g.fillStyle = "#e6457a"; g.fill();
+        g.save(); g.clip();
+        g.fillStyle = "#f07818"; g.fillRect(-13, -11, 26, 6.5);
+        g.fillStyle = "#ffd94d"; g.fillRect(-13, -11, 26, 2.6);
+        g.fillStyle = "rgba(255,255,255,0.35)"; g.fillRect(-10.5, -9, 3.6, 13);
+        g.fillStyle = "rgba(255,255,255,0.85)";
+        (frame ? [[-5, -1], [4, 2], [7, -5]] : [[-2, 3], [6, -2], [-7, -4]])
+          .forEach(function (bp) {
+            g.beginPath(); g.arc(bp[0], bp[1], 1.4, 0, Math.PI * 2); g.fill();
+          });
+        g.restore();
+        g.strokeStyle = "#c7cfd6"; g.lineWidth = 1.7;
+        g.beginPath();
+        g.moveTo(-13, -11); g.quadraticCurveTo(-12, 4, -3.5, 7);
+        g.lineTo(3.5, 7); g.quadraticCurveTo(12, 4, 13, -11);
+        g.stroke();
+        /* gambo e piede */
+        g.fillStyle = "#c7cfd6"; g.fillRect(-1.4, 7, 2.8, 10);
+        g.beginPath(); g.ellipse(0, 19.5, 8.5, 2.8, 0, 0, Math.PI * 2);
+        g.fillStyle = "#d9e4ea"; g.fill();
+        g.strokeStyle = "#8d99a4"; g.lineWidth = 1.2; g.stroke();
+        /* ciliegia con picciolo */
+        g.strokeStyle = "#3d8a2a"; g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(1, -14); g.quadraticCurveTo(4, -19, 7, -19.5); g.stroke();
+        discFill(g, 0.5, -12.5, 3.6, "#c22e3e");
+        discFill(g, -0.6, -13.6, 1.2, "#ffb3ab");
+        angryEyes(g, 0, 0.5, 4.2, 1.15);
+        g.restore();
+      }
+      function drawRedbullSprite(g, frame) {
+        /* lattina slim argento e blu con fulmine rosso: la
+           velocissima a scatti del Gufo */
+        g.save(); g.translate(13, 23);
+        if (frame) { /* linee di velocità */
+          g.strokeStyle = "rgba(87,182,232,0.85)"; g.lineWidth = 2.2;
+          g.lineCap = "round";
+          g.beginPath();
+          g.moveTo(-12, -12); g.lineTo(-7.5, -12);
+          g.moveTo(-12.5, -2); g.lineTo(-7.5, -2);
+          g.moveTo(-12, 8); g.lineTo(-7.5, 8);
+          g.stroke();
+        }
+        /* corpo: due metà diagonali argento/blu */
+        rrFill(g, -8, -19, 16, 40, 3, "#d9e4ea");
+        g.save(); rrPath(g, -8, -19, 16, 40, 3); g.clip();
+        g.fillStyle = "#1d4e9e";
+        g.beginPath();
+        g.moveTo(1, -19); g.lineTo(8, -19); g.lineTo(8, 21); g.lineTo(-6, 21);
+        g.closePath(); g.fill();
+        g.fillStyle = "#2f6fd0";
+        g.beginPath();
+        g.moveTo(1, -19); g.lineTo(8, -19); g.lineTo(8, -2); g.lineTo(-1, -2);
+        g.closePath(); g.fill();
+        g.fillStyle = "rgba(255,255,255,0.45)"; g.fillRect(-6.6, -17, 2.6, 36);
+        g.restore();
+        /* coperchio e linguetta */
+        g.beginPath(); g.ellipse(0, -19, 8, 2.8, 0, 0, Math.PI * 2);
+        g.fillStyle = "#b9c6cc"; g.fill();
+        g.strokeStyle = "#7e939e"; g.lineWidth = 1.2; g.stroke();
+        g.beginPath(); g.ellipse(0, -19.4, 2.6, 1.1, 0, 0, Math.PI * 2);
+        g.fillStyle = "#8d99a4"; g.fill();
+        /* fulmine rosso */
+        g.beginPath();
+        g.moveTo(3.4, -13); g.lineTo(-3.6, 1.5); g.lineTo(0.6, 1.5);
+        g.lineTo(-3.2, 13); g.lineTo(4.4, -1.8); g.lineTo(0.2, -1.8);
+        g.closePath();
+        g.fillStyle = "#e64545"; g.fill();
+        g.strokeStyle = "#8f1f2c"; g.lineWidth = 1; g.stroke();
+        g.strokeStyle = "#7e939e"; g.lineWidth = 1.4;
+        rrPath(g, -8, -19, 16, 40, 3); g.stroke();
+        angryEyes(g, 0, -8.5, 3.6, 1.0);
+        g.restore();
+      }
+      function drawLampadaSprite(g, frame) {
+        /* lampada riscaldante orizzontale come in foto: barra
+           nera con estremità tonde, tubo arancio con griglia;
+           frame 1 = accesa, con onde di calore */
+        g.save(); g.translate(40, 20);
+        if (frame) { /* bagliore e onde di calore */
+          g.fillStyle = "rgba(255,123,57,0.30)";
+          g.beginPath(); g.ellipse(0, 0, 38, 13.5, 0, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "rgba(255,176,92,0.9)"; g.lineWidth = 2;
+          g.lineCap = "round";
+          [-22, -8, 6, 20].forEach(function (hx, hi) {
+            g.beginPath();
+            g.moveTo(hx, -11);
+            g.quadraticCurveTo(hx + (hi % 2 ? 3 : -3), -15, hx, -19.5);
+            g.stroke();
+          });
+        }
+        /* barra nera con estremità tonde */
+        rrFill(g, -38, -8.5, 76, 17, 8.5, "#17181c");
+        rrFill(g, -38, -8.5, 76, 6, 3, "#2c2f36");
+        /* tubo riscaldante */
+        rrFill(g, -25, -6.4, 50, 12.8, 2.5, frame ? "#ff7b39" : "#8a4a1e");
+        rrFill(g, -25, -3.4, 50, 6.8, 2, frame ? "#ffd166" : "#b5762e");
+        if (frame) rrFill(g, -25, -1.5, 50, 3, 1.5, "#fff3c4");
+        /* griglia di protezione */
+        g.strokeStyle = "rgba(60,30,10,0.75)"; g.lineWidth = 1;
+        for (var gx = -23.5; gx <= 24; gx += 3.1) {
+          g.beginPath(); g.moveTo(gx, -6.4); g.lineTo(gx, 6.4); g.stroke();
+        }
+        g.beginPath(); g.moveTo(-25, 0); g.lineTo(25, 0); g.stroke();
+        /* tappi tondi alle estremità, pulsante a destra */
+        discFill(g, -31, 0, 7.6, "#23262b");
+        discFill(g, 31, 0, 7.6, "#23262b");
+        discFill(g, -33, -2.6, 2.2, "#4a5058");
+        g.strokeStyle = frame ? "#ffd166" : "#8d99a4"; g.lineWidth = 1.7;
+        g.beginPath(); g.arc(31, 0.8, 3.1, -0.7, Math.PI * 1.7); g.stroke();
+        g.beginPath(); g.moveTo(31, -3.6); g.lineTo(31, 0.4); g.stroke();
+        angryEyes(g, -31, -0.5, 2.9, 0.85);
+        g.restore();
+      }
+      function drawHamburgerSprite(g, frame) {
+        /* hamburger resistente: panino col sesamo, insalata,
+           pomodoro, formaggio che cola e polpetta */
+        g.save(); g.translate(22, 19);
+        /* panino sotto */
+        g.beginPath(); g.ellipse(0, 12.5, 17.5, 5.6, 0, 0, Math.PI);
+        g.fillStyle = "#e8a54b"; g.fill();
+        g.fillStyle = "#c97e35"; g.fillRect(-17.5, 11.4, 35, 2.2);
+        /* polpetta */
+        rrFill(g, -18.5, 5.5, 37, 7.5, 3.5, "#6e3b1e");
+        g.fillStyle = "#8a5228"; g.fillRect(-16, 6.6, 32, 2.2);
+        /* formaggio che cola */
+        g.fillStyle = "#f6c94c";
+        g.beginPath();
+        g.moveTo(-18, 3.5); g.lineTo(18, 3.5); g.lineTo(15, 7.5);
+        g.lineTo(9, 5.8); g.lineTo(4, 9.5); g.lineTo(-2, 6);
+        g.lineTo(-8, 9); g.lineTo(-13, 5.8); g.lineTo(-16.5, 7.5);
+        g.closePath(); g.fill();
+        /* pomodoro */
+        rrFill(g, -16.5, 0.5, 33, 4.4, 2.2, "#d64533");
+        /* insalata ondulata */
+        g.fillStyle = "#57a639";
+        for (var lx = -17; lx <= 15; lx += 5.4) {
+          g.beginPath();
+          g.arc(lx + 2.4, -1.6 + ((lx / 5.4) % 2 ? 1.4 : 0), 3.6, 0, Math.PI * 2);
+          g.fill();
+        }
+        /* panino sopra a cupola */
+        g.beginPath();
+        g.moveTo(-18, -1.5);
+        g.quadraticCurveTo(-17, -15.5, 0, -16.5);
+        g.quadraticCurveTo(17, -15.5, 18, -1.5);
+        g.closePath();
+        g.fillStyle = "#eeb95e"; g.fill();
+        g.fillStyle = "rgba(255,255,255,0.35)";
+        g.beginPath(); g.ellipse(-6, -11.5, 7.5, 3.4, -0.35, 0, Math.PI * 2); g.fill();
+        /* semi di sesamo */
+        g.fillStyle = "#fff3c4";
+        [[-11, -8], [-4, -13], [4, -12.5], [11, -8.5], [-7, -5.5],
+         [1, -8], [8, -4.8], [-13, -4]].forEach(function (sp) {
+          g.save(); g.translate(sp[0], sp[1]); g.rotate(frame ? 0.5 : -0.3);
+          g.beginPath(); g.ellipse(0, 0, 1.7, 1, 0, 0, Math.PI * 2); g.fill();
+          g.restore();
+        });
+        angryEyes(g, 0, -6.8, 4.6, 1.2);
+        g.restore();
+      }
+      function drawScimmiaSprite(g, frame) {
+        /* scimmietta pupazzo: corpo marrone seduto, faccia e
+           pancia chiare, coda arricciata, cuciture da peluche */
+        g.save(); g.translate(22, 26);
+        /* coda arricciata a destra */
+        g.strokeStyle = "#7a4a28"; g.lineWidth = 4.4; g.lineCap = "round";
+        g.beginPath();
+        g.moveTo(11, 10);
+        g.quadraticCurveTo(20, 8, 18.5, -2);
+        g.quadraticCurveTo(17.5, -8.5, 12.5, -7);
+        g.stroke();
+        /* gambe sedute e piedi */
+        discFill(g, -10.5, 15.5, 5.6, "#7a4a28");
+        discFill(g, 10.5, 15.5, 5.6, "#7a4a28");
+        discFill(g, -10.5, 16.5, 3.2, "#e8c39a");
+        discFill(g, 10.5, 16.5, 3.2, "#e8c39a");
+        /* corpo e pancia */
+        g.beginPath(); g.ellipse(0, 7, 11.5, 11, 0, 0, Math.PI * 2);
+        g.fillStyle = "#8a5a33"; g.fill();
+        g.beginPath(); g.ellipse(0, 9.5, 7, 7.6, 0, 0, Math.PI * 2);
+        g.fillStyle = "#e8c39a"; g.fill();
+        /* braccia: frame 1 alzate in salto */
+        g.strokeStyle = "#7a4a28"; g.lineWidth = 5.4;
+        g.beginPath();
+        if (frame) {
+          g.moveTo(-9, 2); g.quadraticCurveTo(-16, -4, -15, -11);
+          g.moveTo(9, 2); g.quadraticCurveTo(16, -4, 15, -11);
+        } else {
+          g.moveTo(-9, 2); g.quadraticCurveTo(-15, 7, -14, 13);
+          g.moveTo(9, 2); g.quadraticCurveTo(15, 7, 14, 13);
+        }
+        g.stroke();
+        discFill(g, frame ? -15 : -14, frame ? -11.5 : 13.5, 3.4, "#e8c39a");
+        discFill(g, frame ? 15 : 14, frame ? -11.5 : 13.5, 3.4, "#e8c39a");
+        /* orecchie e testa */
+        discFill(g, -11.5, -11, 5, "#8a5a33");
+        discFill(g, 11.5, -11, 5, "#8a5a33");
+        discFill(g, -11.5, -11, 2.7, "#e8c39a");
+        discFill(g, 11.5, -11, 2.7, "#e8c39a");
+        discFill(g, 0, -10, 11.6, "#8a5a33");
+        /* ciuffetto */
+        g.strokeStyle = "#6e4525"; g.lineWidth = 2.6;
+        g.beginPath();
+        g.moveTo(-2.5, -20.5); g.quadraticCurveTo(-1, -24.5, 2.5, -23);
+        g.stroke();
+        /* muso chiaro */
+        g.beginPath(); g.ellipse(0, -7.5, 8.6, 7.4, 0, 0, Math.PI * 2);
+        g.fillStyle = "#f2d7ae"; g.fill();
+        g.beginPath(); g.ellipse(0, -3.6, 5.4, 3.8, 0, 0, Math.PI * 2);
+        g.fillStyle = "#e8c39a"; g.fill();
+        /* occhi a bottone e sorriso cucito */
+        discFill(g, -4.2, -10.5, 2.1, "#1c1c1e");
+        discFill(g, 4.2, -10.5, 2.1, "#1c1c1e");
+        discFill(g, -4.8, -11.2, 0.75, "#ffffff");
+        discFill(g, 3.6, -11.2, 0.75, "#ffffff");
+        g.strokeStyle = "#6e4525"; g.lineWidth = 1.5;
+        g.beginPath(); g.arc(0, -5.6, 3.4, 0.25, Math.PI - 0.25); g.stroke();
+        g.beginPath();
+        g.moveTo(-1.6, -6.4); g.lineTo(-1.6, -4.6);
+        g.moveTo(1.6, -6.4); g.lineTo(1.6, -4.6);
+        g.stroke();
+        /* cucitura sulla pancia */
+        g.strokeStyle = "rgba(110,69,37,0.8)"; g.lineWidth = 1.2;
+        g.setLineDash([2.2, 2.2]);
+        g.beginPath(); g.moveTo(0, 3.5); g.lineTo(0, 15.5); g.stroke();
+        g.setLineDash([]);
+        g.restore();
+      }
+      function drawMontenegroSprite(g, frame) {
+        /* bottiglia di Amaro Montenegro dalla foto: base svasata
+           ambrata, etichetta crema con stemma, collo verde con
+           fascetta crema, tappo oro e nero */
+        g.save(); g.translate(21, 45);
+        /* corpo con base svasata */
+        g.beginPath();
+        g.moveTo(-8.5, -16);
+        g.quadraticCurveTo(-15.5, -12, -15.5, -4);
+        g.lineTo(-15.5, 22);
+        g.quadraticCurveTo(-15.5, 27, -18, 30.5);
+        g.quadraticCurveTo(-15.5, 34, -14.5, 40);
+        g.lineTo(14.5, 40);
+        g.quadraticCurveTo(15.5, 34, 18, 30.5);
+        g.quadraticCurveTo(15.5, 27, 15.5, 22);
+        g.lineTo(15.5, -4);
+        g.quadraticCurveTo(15.5, -12, 8.5, -16);
+        g.closePath();
+        g.fillStyle = "#7a3b06"; g.fill();
+        g.save(); g.clip();
+        g.fillStyle = "#a35a1e"; g.fillRect(-15.5, -16, 31, 15);
+        g.fillStyle = "#5d2c04"; g.fillRect(-18, 27, 36, 13);
+        g.fillStyle = "rgba(255,176,92,0.55)"; g.fillRect(-12.5, -14, 4.4, 52);
+        g.fillStyle = "rgba(255,243,196,0.35)"; g.fillRect(9, -12, 3, 50);
+        /* bollicine dell'amaro */
+        g.fillStyle = "rgba(255,217,77,0.8)";
+        (frame ? [[-6, 34], [3, 30], [8, 36]] : [[-3, 31], [6, 35], [-9, 36]])
+          .forEach(function (bp) {
+            g.beginPath(); g.arc(bp[0], bp[1], 1.4, 0, Math.PI * 2); g.fill();
+          });
+        g.restore();
+        /* 1885 inciso sulle spalle */
+        g.fillStyle = "#4a2403"; g.textAlign = "center";
+        g.font = "900 6.5px ui-rounded, 'Segoe UI', system-ui, sans-serif";
+        g.fillText("1885", 0, -7.5);
+        /* etichetta crema */
+        g.beginPath();
+        g.moveTo(-14.6, -3); g.lineTo(14.6, -3);
+        g.lineTo(15.4, 21); g.lineTo(-15.4, 21);
+        g.closePath();
+        g.fillStyle = "#f2e3b8"; g.fill();
+        g.strokeStyle = "#b5762e"; g.lineWidth = 1.1; g.stroke();
+        /* stemma con medaglie */
+        discFill(g, -8.6, 3.6, 3.1, "#c9a227");
+        discFill(g, 8.6, 3.6, 3.1, "#b9c6cc");
+        discFill(g, -8.6, 3.6, 1.9, "#e8d28a");
+        discFill(g, 8.6, 3.6, 1.9, "#e8eef2");
+        rrFill(g, -4.4, -0.6, 8.8, 9.4, 2, "#8f1f2c");
+        rrFill(g, -3.2, 0.6, 6.4, 7, 1.4, "#f2e3b8");
+        discFill(g, 0, 3.4, 2.2, "#1f7a3d");
+        g.fillStyle = "#c9a227";
+        g.fillRect(-4.4, -2.6, 8.8, 2.2);
+        /* scritta dell'etichetta */
+        g.fillStyle = "#2b1c08";
+        g.font = "900 4.6px ui-rounded, 'Segoe UI', system-ui, sans-serif";
+        g.fillText("AMARO", 0, 12.4);
+        g.font = "900 6.4px ui-rounded, 'Segoe UI', system-ui, sans-serif";
+        g.fillText("MONTENEGRO", 0, 18.6);
+        /* collo verde con fascetta crema e M */
+        g.beginPath();
+        g.moveTo(-8.5, -16); g.lineTo(-6, -27); g.lineTo(6, -27);
+        g.lineTo(8.5, -16); g.closePath();
+        g.fillStyle = "#7a3b06"; g.fill();
+        rrFill(g, -6.2, -34, 12.4, 9, 1.6, "#14663a");
+        g.fillStyle = "#1f9d55"; g.fillRect(-5, -34, 3, 9);
+        rrFill(g, -6.2, -31.5, 12.4, 4.6, 1, "#f2e3b8");
+        discFill(g, 0, -29.2, 2.7, "#c9a227");
+        g.fillStyle = "#5d4303";
+        g.font = "900 4.4px ui-rounded, 'Segoe UI', system-ui, sans-serif";
+        g.fillText("M", 0, -27.7);
+        /* capsula crema e tappo oro/nero */
+        rrFill(g, -6.6, -40.5, 13.2, 7, 1.4, "#f2e3b8");
+        g.fillStyle = "#2b1c08";
+        g.font = "900 3.6px ui-rounded, 'Segoe UI', system-ui, sans-serif";
+        g.fillText("MONTENEGRO", 0, -35.6);
+        rrFill(g, -6.8, -43.5, 13.6, 3.6, 1.6, "#17181c");
+        g.fillStyle = "#c9a227"; g.fillRect(-6.8, -41.6, 13.6, 1.3);
+        angryEyes(g, 0, -11.5, 4.4, 1.15);
+        g.restore();
+      }
+      function drawFlavianoSprite(g, frame) {
+        /* Flaviano ubriaco dalla foto: capelli scuri spettinati,
+           barba leggera, occhi stanchi, camicia denim; frame 0
+           bottiglia alzata, frame 1 braccio in avanti dopo il lancio */
+        g.save(); g.translate(29, 44);
+        /* gambe barcollanti, pantaloni scuri */
+        g.strokeStyle = "#2c2f36"; g.lineWidth = 8.5; g.lineCap = "round";
+        g.beginPath();
+        if (frame) {
+          g.moveTo(-4, 16); g.lineTo(-13, 33);
+          g.moveTo(5, 16); g.lineTo(14, 30);
+        } else {
+          g.moveTo(-4, 16); g.lineTo(-14, 30);
+          g.moveTo(5, 16); g.lineTo(12, 34);
+        }
+        g.stroke();
+        g.fillStyle = "#17181c";
+        g.beginPath(); g.ellipse(frame ? -14 : -15, frame ? 34.5 : 31.5, 5.4, 2.8, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(frame ? 15 : 13, frame ? 31.5 : 35.5, 5.4, 2.8, 0, 0, Math.PI * 2); g.fill();
+        /* braccio sinistro penzoloni */
+        g.strokeStyle = "#5b84a8"; g.lineWidth = 7.5;
+        g.beginPath();
+        g.moveTo(-11, -6);
+        g.quadraticCurveTo(-19, 2, frame ? -21 : -18, frame ? 6 : 11);
+        g.stroke();
+        discFill(g, frame ? -21.5 : -18, frame ? 7.5 : 12.5, 4, "#e8b08a");
+        /* camicia denim */
+        g.beginPath();
+        g.moveTo(-13, -12);
+        g.quadraticCurveTo(0, -16, 13, -12);
+        g.lineTo(11.5, 17);
+        g.quadraticCurveTo(0, 20.5, -11.5, 17);
+        g.closePath();
+        g.fillStyle = "#6d97b8"; g.fill();
+        g.save(); g.clip();
+        g.fillStyle = "#5b84a8"; g.fillRect(-13, 6, 26, 15);
+        g.fillStyle = "rgba(255,255,255,0.20)"; g.fillRect(-11, -13, 5, 31);
+        g.restore();
+        /* colletto aperto, bottoni e taschino */
+        g.fillStyle = "#4a6f8f";
+        g.beginPath();
+        g.moveTo(-6.5, -14.5); g.lineTo(0, -6.5); g.lineTo(6.5, -14.5);
+        g.lineTo(3.5, -15.5); g.lineTo(0, -10); g.lineTo(-3.5, -15.5);
+        g.closePath(); g.fill();
+        g.fillStyle = "#e8b08a";
+        g.beginPath();
+        g.moveTo(-3.4, -14.8); g.lineTo(0, -8.6); g.lineTo(3.4, -14.8);
+        g.closePath(); g.fill();
+        g.strokeStyle = "#4a6f8f"; g.lineWidth = 1.6;
+        g.beginPath(); g.moveTo(0, -6.5); g.lineTo(0, 18); g.stroke();
+        g.fillStyle = "#d9e4ea";
+        [-2, 4, 10, 16].forEach(function (by) { discFill(g, 0, by, 1.15, "#d9e4ea"); });
+        rrFill(g, 4.5, -3.5, 7.5, 8, 1.2, "#5b84a8");
+        g.strokeStyle = "#4a6f8f"; g.lineWidth = 1.2;
+        g.strokeRect(4.5, -3.5, 7.5, 8);
+        /* braccio destro: bottiglia alzata o lancio */
+        g.strokeStyle = "#6d97b8"; g.lineWidth = 7.5;
+        g.beginPath();
+        g.moveTo(11.5, -7);
+        if (frame) g.quadraticCurveTo(20, -6, 24.5, -1);
+        else g.quadraticCurveTo(19, -12, 20.5, -19);
+        g.stroke();
+        discFill(g, frame ? 25.5 : 20.5, frame ? -0.5 : -20, 4, "#e8b08a");
+        if (!frame) {
+          /* bottiglia di birra in mano */
+          g.save(); g.translate(21.5, -27); g.rotate(0.16);
+          rrFill(g, -3.6, -4, 7.2, 12.5, 2, "#7a3b06");
+          rrFill(g, -1.7, -10.5, 3.4, 7.5, 1.4, "#8a4a1e");
+          g.fillStyle = "#c9a227"; g.fillRect(-2, -12, 4, 2.2);
+          rrFill(g, -3, 0.5, 6, 5.4, 1, "#f2e3b8");
+          g.fillStyle = "rgba(255,176,92,0.7)"; g.fillRect(-2.8, -3, 1.7, 10.5);
+          g.restore();
+        }
+        /* testa */
+        discFill(g, 0, -24, 12.6, "#e8b08a");
+        discFill(g, -12.4, -23, 3.2, "#e8b08a");
+        discFill(g, 12.4, -23, 3.2, "#e8b08a");
+        /* barba leggera e baffi */
+        g.fillStyle = "rgba(70,52,40,0.55)";
+        g.beginPath(); g.ellipse(0, -16.8, 9.6, 6.4, 0, 0, Math.PI); g.fill();
+        g.fillStyle = "rgba(70,52,40,0.75)";
+        g.beginPath(); g.ellipse(0, -19.6, 5.6, 2.1, 0, 0, Math.PI * 2); g.fill();
+        /* bocca socchiusa da ubriaco */
+        g.beginPath(); g.ellipse(0.8, -16.6, 2.5, 1.8, 0.15, 0, Math.PI * 2);
+        g.fillStyle = "#7a3b2e"; g.fill();
+        /* naso e guance arrossate */
+        g.strokeStyle = "#c98a5e"; g.lineWidth = 1.8;
+        g.beginPath(); g.moveTo(0.6, -24.5); g.lineTo(-0.6, -20.8); g.stroke();
+        g.fillStyle = "rgba(230,110,90,0.4)";
+        g.beginPath(); g.ellipse(-7.8, -20.4, 3.2, 2.1, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(8.2, -20.4, 3.2, 2.1, 0, 0, Math.PI * 2); g.fill();
+        /* occhi stanchi, palpebre pesanti */
+        g.fillStyle = "#ffffff";
+        g.beginPath(); g.ellipse(-5, -25.6, 3.1, 2.5, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(5.4, -25.2, 3.1, 2.5, 0, 0, Math.PI * 2); g.fill();
+        discFill(g, -4.2, -25.2, 1.35, "#2b1c08");
+        discFill(g, 6.2, -24.8, 1.35, "#2b1c08");
+        g.fillStyle = "#e8b08a";
+        g.fillRect(-8.4, -28.6, 6.8, 2.7);
+        g.fillRect(2, -28.2, 6.8, 2.7);
+        g.strokeStyle = "#3a2a1c"; g.lineWidth = 1.9; g.lineCap = "round";
+        g.beginPath();
+        g.moveTo(-8.2, -28.9); g.lineTo(-1.8, -28.2);
+        g.moveTo(8.6, -28.5); g.lineTo(2.4, -27.9);
+        g.stroke();
+        /* capelli scuri spettinati */
+        g.fillStyle = "#241a12";
+        g.beginPath();
+        g.moveTo(-12.6, -26);
+        g.quadraticCurveTo(-14.5, -35, -9, -36.5);
+        g.lineTo(-11, -40.5); g.lineTo(-5.5, -37.5);
+        g.lineTo(-4, -42.5); g.lineTo(0.5, -38);
+        g.lineTo(4.5, -42); g.lineTo(7, -37.5);
+        g.lineTo(12, -39.5); g.lineTo(11.5, -34.5);
+        g.quadraticCurveTo(14.5, -32, 12.6, -25.5);
+        g.quadraticCurveTo(9, -30.5, 4.5, -29.6);
+        g.quadraticCurveTo(0, -31.5, -4.5, -29.8);
+        g.quadraticCurveTo(-9.5, -30.8, -12.6, -26);
+        g.closePath(); g.fill();
+        g.fillStyle = "#3a2a1c";
+        [[-8, -34.5], [-1, -36], [6.5, -34.8]].forEach(function (hp) {
+          g.beginPath(); g.ellipse(hp[0], hp[1], 3.4, 1.7, -0.4, 0, Math.PI * 2); g.fill();
+        });
+        g.restore();
+      }
+
       var ENEMY_SPRITES = {
         flake: [makeSprite(flakeRows(0)), makeSprite(flakeRows(0.26))],
         cloud: [makeSprite(cloudRows(0)), makeSprite(cloudRows(1))],
@@ -4496,7 +5056,23 @@
         pellicola: [makeCanvasSprite(68, 60, function (g) { drawPellicolaSprite(g, 0); }),
                     makeCanvasSprite(68, 60, function (g) { drawPellicolaSprite(g, 1); })],
         camera: [makeCanvasSprite(88, 74, function (g) { drawCameraSprite(g, 0); }),
-                 makeCanvasSprite(88, 74, function (g) { drawCameraSprite(g, 1); })]
+                 makeCanvasSprite(88, 74, function (g) { drawCameraSprite(g, 1); })],
+        birra: [makeCanvasSprite(44, 46, function (g) { drawBirraSprite(g, 0); }),
+                makeCanvasSprite(44, 46, function (g) { drawBirraSprite(g, 1); })],
+        drink: [makeCanvasSprite(42, 48, function (g) { drawDrinkSprite(g, 0); }),
+                makeCanvasSprite(42, 48, function (g) { drawDrinkSprite(g, 1); })],
+        redbull: [makeCanvasSprite(26, 46, function (g) { drawRedbullSprite(g, 0); }),
+                  makeCanvasSprite(26, 46, function (g) { drawRedbullSprite(g, 1); })],
+        lampada: [makeCanvasSprite(80, 40, function (g) { drawLampadaSprite(g, 0); }),
+                  makeCanvasSprite(80, 40, function (g) { drawLampadaSprite(g, 1); })],
+        hamburger: [makeCanvasSprite(44, 38, function (g) { drawHamburgerSprite(g, 0); }),
+                    makeCanvasSprite(44, 38, function (g) { drawHamburgerSprite(g, 1); })],
+        scimmia: [makeCanvasSprite(44, 52, function (g) { drawScimmiaSprite(g, 0); }),
+                  makeCanvasSprite(44, 52, function (g) { drawScimmiaSprite(g, 1); })],
+        montenegro: [makeCanvasSprite(42, 88, function (g) { drawMontenegroSprite(g, 0); }),
+                     makeCanvasSprite(42, 88, function (g) { drawMontenegroSprite(g, 1); })],
+        flaviano: [makeCanvasSprite(58, 88, function (g) { drawFlavianoSprite(g, 0); }),
+                   makeCanvasSprite(58, 88, function (g) { drawFlavianoSprite(g, 1); })]
       };
       var ENEMY_WHITE = {};
       Object.keys(ENEMY_SPRITES).forEach(function (type) {
@@ -4785,6 +5361,92 @@
         var t = clamp((y - 350) / (1520 - 350), 0, 1);
         return 0.78 + 0.46 * t;
       }
+      /* Capitolo 8 «Gufo» (anteprima con nemici: birra, drink,
+         Red Bull, lampada riscaldante, hamburger, scimmietta,
+         mini-boss Montenegro e boss Flaviano). Via A. Volta 72 a Carbonate,
+         dalla foto dall'alto e dall'anteprima approvata, raddrizzata
+         in verticale: a sinistra il pub diviso in due metà nette
+         (interno al chiuso con mura e porta, esterno all'aperto con
+         recinzione bassa e varco verso il marciapiede, muro dietro
+         il pub a ovest che chiude la striscia sul retro), al centro
+         la strada asfaltata per tutta la lunghezza con marciapiedi,
+         strisce pedonali e lampioni, a destra il parcheggio sterrato
+         in ghiaia recintato a nord, sud ed est, aperto sul lato
+         della strada. Mappa più grande dello schermo, camera che
+         segue, stessa scala degli altri capitoli. Mura, bancone,
+         tavoli, albero, recinzioni (tranne i varchi) e auto solidi */
+      var GUFO_X = 50, GUFO_Y = 50, GUFO_W = 1320, GUFO_H = 1520;
+      var GUFO_START = { x: 655, y: 690 }; /* esterno del pub, verso il varco */
+      var GUFO_OBSTACLES = [
+        /* mura del pub: ovest, nord, sud e facciata est con porta
+           (varco y 700-790 tra esterno e interno) */
+        { x: 100, y: 380, w: 18, h: 760, kind: "gufoWall" },
+        { x: 100, y: 380, w: 370, h: 18, kind: "gufoWall" },
+        { x: 100, y: 1122, w: 370, h: 18, kind: "gufoWall" },
+        { x: 452, y: 380, w: 18, h: 320, kind: "gufoWall" },
+        { x: 452, y: 790, w: 18, h: 350, kind: "gufoWall" },
+        /* muro dietro il pub, lato ovest: corre lungo il retro e
+           si raccorda alle mura nord e sud, così la striscia tra
+           muro e pub resta chiusa e inaccessibile da ogni lato */
+        { x: 68, y: 362, w: 18, h: 796, kind: "gufoBackWall" },
+        { x: 68, y: 362, w: 50, h: 18, kind: "gufoBackWall" },
+        { x: 68, y: 1140, w: 50, h: 18, kind: "gufoBackWall" },
+        /* bancone più corto e meno profondo, con scaffali bottiglie
+           dietro e sgabelli davanti: un unico blocco solido */
+        { x: 118, y: 470, w: 130, h: 360, kind: "gufoCounter" },
+        /* tavolini e divanetti dentro */
+        { x: 313, y: 448, w: 84, h: 84, kind: "gufoTableIn" },
+        { x: 313, y: 608, w: 84, h: 84, kind: "gufoTableIn" },
+        { x: 318, y: 800, w: 74, h: 74, kind: "gufoSquare" },
+        { x: 128, y: 972, w: 54, h: 132, kind: "gufoSofaV" },
+        { x: 128, y: 1050, w: 190, h: 54, kind: "gufoSofaH" },
+        { x: 198, y: 982, w: 74, h: 44, kind: "gufoCoffee" },
+        { x: 372, y: 1040, w: 62, h: 62, kind: "gufoArmchair" },
+        { x: 128, y: 408, w: 86, h: 48, kind: "gufoBarrels" },
+        { x: 406, y: 880, w: 38, h: 38, kind: "gufoPlant" },
+        /* fioriere lungo la recinzione dell'esterno */
+        { x: 486, y: 396, w: 228, h: 26, kind: "gufoPlanter" },
+        { x: 486, y: 1098, w: 150, h: 26, kind: "gufoPlanter" },
+        /* tavoli tondi con sedie fuori, niente ombrelloni */
+        { x: 505, y: 452, w: 80, h: 80, kind: "gufoTableOut" },
+        { x: 615, y: 462, w: 80, h: 80, kind: "gufoTableOut" },
+        { x: 505, y: 800, w: 80, h: 80, kind: "gufoTableOut" },
+        { x: 505, y: 1008, w: 80, h: 80, kind: "gufoTableOut" },
+        { x: 615, y: 1018, w: 80, h: 80, kind: "gufoTableOut" },
+        /* recinzione bassa attorno all'esterno, varco a est verso
+           il marciapiede (y 540-640, davanti alle strisce) */
+        { x: 470, y: 372, w: 260, h: 14, kind: "gufoFence" },
+        { x: 470, y: 1134, w: 260, h: 14, kind: "gufoFence" },
+        { x: 716, y: 380, w: 14, h: 160, kind: "gufoFence" },
+        { x: 716, y: 640, w: 14, h: 500, kind: "gufoFence" },
+        /* recinzione del parcheggio sterrato: lati nord e sud e
+           lato est opposto alla strada; il lato ovest verso il
+           marciapiede resta tutto aperto per entrare */
+        { x: 1020, y: 186, w: 320, h: 14, kind: "gufoFence" },
+        { x: 1020, y: 1200, w: 320, h: 14, kind: "gufoFence" },
+        { x: 1326, y: 186, w: 14, h: 1028, kind: "gufoFence" },
+        /* auto parcheggiate di traverso nello sterrato */
+        { x: 1032, y: 430, w: 106, h: 80, kind: "car", color: "#c22e3e", angle: -0.42 },
+        { x: 1047, y: 570, w: 106, h: 80, kind: "car", color: "#23262b", angle: -0.42 },
+        { x: 1062, y: 710, w: 106, h: 80, kind: "car", color: "#26324a", angle: -0.42 },
+        /* auto in strada, una per corsia */
+        { x: 812, y: 400, w: 46, h: 94, kind: "carV", color: "#e8eef2" },
+        { x: 892, y: 1060, w: 46, h: 94, kind: "carV", color: "#23262b" },
+        /* solo due lampioni, uno per lato della strada e ben
+           distanti in verticale: lato parcheggio in alto, lato
+           pub in basso, braccio sulla strada */
+        { x: 989, y: 360, w: 16, h: 16, kind: "gufoLamp", dir: -1 },
+        { x: 744, y: 1020, w: 16, h: 16, kind: "gufoLamp", dir: 1 }
+      ];
+      var GUFO_TREES = [
+        { x: 600, y: 665, r: 40, s: 1.25 }, /* l'albero in mezzo all'esterno */
+        { x: 180, y: 220, r: 36, s: 1.2 }, { x: 420, y: 180, r: 38, s: 1.25 },
+        { x: 630, y: 245, r: 32, s: 1.05 }, { x: 1342, y: 330, r: 34, s: 1.1 },
+        { x: 1342, y: 900, r: 36, s: 1.15 }, { x: 220, y: 1340, r: 38, s: 1.25 },
+        { x: 520, y: 1420, r: 34, s: 1.1 }, { x: 1180, y: 1370, r: 36, s: 1.2 },
+        { x: 115, y: 1260, r: 30, s: 1 }
+      ];
+
       /* Configurazione di navigazione per capitolo: il CSC ha il
          cancello sulla strada; al fornaio la strada si gioca e i
          cancelli sono ostacoli interni aggirati dal grafo; in
@@ -4793,7 +5455,7 @@
          ristretti all'area davvero percorribile dai nemici
          (x 144..1056, y 212..1092), così ogni nodo del grafo è
          raggiungibile e nessuno punta a un waypoint oltre i muri */
-      var CSC_CFG = null, BAKERY_CFG = null, BARBER_CFG = null, GOLD_CFG = null, CINEMA_CFG = null;
+      var CSC_CFG = null, BAKERY_CFG = null, BARBER_CFG = null, GOLD_CFG = null, CINEMA_CFG = null, GUFO_CFG = null;
       function navCfg() {
         if (!CSC_CFG) {
           CSC_CFG = { x: CSC_X, y: CSC_Y, w: CSC_W, h: CSC_H,
@@ -4820,8 +5482,15 @@
                          obstacles: CINEMA_OBSTACLES, trees: [],
                          gateX: function () { return 100000; },
                          start: CINEMA_START, fallback: CINEMA_START };
+          /* Gufo: tutta la zona (pub, esterno, strada, sterrato),
+             mura/recinzione/auto come ostacoli con varco e porta */
+          GUFO_CFG = { x: GUFO_X, y: GUFO_Y, w: GUFO_W, h: GUFO_H,
+                       obstacles: GUFO_OBSTACLES, trees: GUFO_TREES,
+                       gateX: function () { return 100000; },
+                       start: GUFO_START, fallback: GUFO_START };
         }
-        return currentChapter === 7 ? CINEMA_CFG
+        return currentChapter === 8 ? GUFO_CFG
+             : currentChapter === 7 ? CINEMA_CFG
              : currentChapter === 6 ? GOLD_CFG
              : currentChapter === 5 ? BAKERY_CFG
              : currentChapter === 3 ? BARBER_CFG : CSC_CFG;
@@ -4944,70 +5613,19 @@
         }
         return true;
       }
-      function cscNavTarget(e, tx, ty, dt) {
-        var cfg = navCfg();
-        var clampPad = Math.min(e.r * 0.6, 20);
-        /* la linea è libera solo se ci passa anche il corpo: con
-           margine fisso i grossi (Marco, Televisore) tagliavano
-           gli angoli e restavano a strisciare sul muro. Da vicino
-           invece approccio diretto, anche se il giocatore è
-           addosso a un muro */
-        var losPad = Math.max(8, clampPad);
-        if (cscLineClear(e.x, e.y, tx, ty, losPad) ||
-            (Math.hypot(tx - e.x, ty - e.y) < 120 &&
-             cscLineClear(e.x, e.y, tx, ty, Math.max(4, clampPad * 0.5)))) {
-          e.navX = null; e.navY = null; return null;
-        }
-        /* anti-incastro: se in 1,4s ci si è mossi pochissimo con
-           la linea bloccata (equilibrio contro un angolo o
-           oscillazione tra due waypoint), si scarta di lato per
-           un secondo e poi si ripianifica */
-        if (e.navEscapeT > 0) {
-          e.navEscapeT -= dt || 0;
-          return { x: e.navEscapeX, y: e.navEscapeY };
-        }
-        e.navCheckT = (e.navCheckT || 0) + (dt || 0);
-        if (e.navCheckX == null) {
-          e.navCheckX = e.x; e.navCheckY = e.y; e.navCheckT = 0;
-        } else if (e.navCheckT >= 1.4) {
-          var movedNav = Math.hypot(e.x - e.navCheckX, e.y - e.navCheckY);
-          e.navCheckX = e.x; e.navCheckY = e.y; e.navCheckT = 0;
-          if (movedNav < 10 && Math.hypot(tx - e.x, ty - e.y) > 60) {
-            var edx = tx - e.x, edy = ty - e.y;
-            var edl = Math.hypot(edx, edy) || 1;
-            var epx = -edy / edl, epy = edx / edl;
-            var escBest = null, escScore = -Infinity;
-            [1, -1].forEach(function (sgn) {
-              var cx2 = e.x + epx * 130 * sgn, cy2 = e.y + epy * 130 * sgn;
-              var score = -Math.hypot(tx - cx2, ty - cy2) * 0.01;
-              if (cscLineClear(e.x, e.y, cx2, cy2, 8)) score += 10;
-              if (!cscRectHit(cx2, cy2, 18)) score += 10;
-              if (cx2 < cfg.x + 34 || cx2 > Math.min(cfg.gateX(cy2), cfg.x + cfg.w) - 24 ||
-                  cy2 < cfg.y + 40 || cy2 > cfg.y + cfg.h - 34) score -= 20;
-              if (score > escScore) { escScore = score; escBest = { x: cx2, y: cy2 }; }
-            });
-            e.navEscapeX = escBest.x; e.navEscapeY = escBest.y;
-            e.navEscapeT = 1.1;
-            e.navX = null; e.navY = null;
-            return escBest;
-          }
-        }
-        /* il waypoint si tiene finché non lo si raggiunge o il
-           giocatore non si è spostato parecchio: ricalcolare a
-           tempo faceva oscillare tra due angoli quasi equivalenti */
-        if (e.navX != null &&
-            Math.hypot(e.navX - e.x, e.navY - e.y) > 12 &&
-            Math.hypot(tx - e.navTx, ty - e.navTy) < 120) {
-          return { x: e.navX, y: e.navY };
-        }
-        /* Grafo di visibilità: angoli espansi di edificio, casette,
-           annesso, panchine, auto e fari, più i punti cardinali
-           attorno agli alberi. Dijkstra sul percorso totale più
-           corto: niente minimi locali, niente oscillazioni tra due
-           angoli */
-        var padC = Math.max(30, clampPad + 18);
-        var padEdge = clampPad + 2;
-        var nodes = [{ x: e.x, y: e.y }];
+      /* Grafo statico di navigazione in cache: nodi e archi tra
+         nodi fissi dipendono solo da capitolo e taglia del nemico
+         (padC/padEdge), quindi si calcolano una volta sola invece
+         che a ogni ripianificazione di ogni nemico (col Gufo,
+         mappa grande e tanti ostacoli, ricalcolarli costava una
+         frazione pesante del frame). Partenza e giocatore restano
+         archi calcolati al momento, algoritmo e waypoint uguali */
+      var navStaticCache = {};
+      function navStaticGraph(cfg, padC, padEdge) {
+        var key = currentChapter + "|" + padC + "|" + padEdge;
+        var cached = navStaticCache[key];
+        if (cached) return cached;
+        var nodes = [];
         function addNode(cx, cy) {
           if (cx < cfg.x + 30 || cx > cfg.x + cfg.w - 30 ||
               cy < cfg.y + 34 || cy > cfg.y + cfg.h - 30) return;
@@ -5076,6 +5694,95 @@
         for (var wy = cfg.y + 120; wy < cfg.y + cfg.h - 40; wy += 110) {
           addNode(cfg.x + 46, wy);
         }
+        var adj = [];
+        for (var ai = 0; ai < nodes.length; ai++) {
+          adj.push(new Uint8Array(nodes.length));
+        }
+        for (var aj = 0; aj < nodes.length; aj++) {
+          for (var ak = aj + 1; ak < nodes.length; ak++) {
+            if (cscLineClear(nodes[aj].x, nodes[aj].y,
+                             nodes[ak].x, nodes[ak].y, padEdge)) {
+              adj[aj][ak] = 1; adj[ak][aj] = 1;
+            }
+          }
+        }
+        cached = { nodes: nodes, adj: adj };
+        navStaticCache[key] = cached;
+        return cached;
+      }
+      function cscNavTarget(e, tx, ty, dt) {
+        var cfg = navCfg();
+        var clampPad = Math.min(e.r * 0.6, 20);
+        /* la linea è libera solo se ci passa anche il corpo: con
+           margine fisso i grossi (Marco, Televisore) tagliavano
+           gli angoli e restavano a strisciare sul muro. Da vicino
+           invece approccio diretto, anche se il giocatore è
+           addosso a un muro */
+        var losPad = Math.max(8, clampPad);
+        if (cscLineClear(e.x, e.y, tx, ty, losPad) ||
+            (Math.hypot(tx - e.x, ty - e.y) < 120 &&
+             cscLineClear(e.x, e.y, tx, ty, Math.max(4, clampPad * 0.5)))) {
+          e.navX = null; e.navY = null; e.navPath = null; return null;
+        }
+        /* anti-incastro: se in 1,4s ci si è mossi pochissimo con
+           la linea bloccata (equilibrio contro un angolo o
+           oscillazione tra due waypoint), si scarta di lato per
+           un secondo e poi si ripianifica */
+        if (e.navEscapeT > 0) {
+          e.navEscapeT -= dt || 0;
+          return { x: e.navEscapeX, y: e.navEscapeY };
+        }
+        e.navCheckT = (e.navCheckT || 0) + (dt || 0);
+        if (e.navCheckX == null) {
+          e.navCheckX = e.x; e.navCheckY = e.y; e.navCheckT = 0;
+        } else if (e.navCheckT >= 1.4) {
+          var movedNav = Math.hypot(e.x - e.navCheckX, e.y - e.navCheckY);
+          e.navCheckX = e.x; e.navCheckY = e.y; e.navCheckT = 0;
+          if (movedNav < 10 && Math.hypot(tx - e.x, ty - e.y) > 60) {
+            var edx = tx - e.x, edy = ty - e.y;
+            var edl = Math.hypot(edx, edy) || 1;
+            var epx = -edy / edl, epy = edx / edl;
+            var escBest = null, escScore = -Infinity;
+            [1, -1].forEach(function (sgn) {
+              var cx2 = e.x + epx * 130 * sgn, cy2 = e.y + epy * 130 * sgn;
+              var score = -Math.hypot(tx - cx2, ty - cy2) * 0.01;
+              if (cscLineClear(e.x, e.y, cx2, cy2, 8)) score += 10;
+              if (!cscRectHit(cx2, cy2, 18)) score += 10;
+              if (cx2 < cfg.x + 34 || cx2 > Math.min(cfg.gateX(cy2), cfg.x + cfg.w) - 24 ||
+                  cy2 < cfg.y + 40 || cy2 > cfg.y + cfg.h - 34) score -= 20;
+              if (score > escScore) { escScore = score; escBest = { x: cx2, y: cy2 }; }
+            });
+            e.navEscapeX = escBest.x; e.navEscapeY = escBest.y;
+            e.navEscapeT = 1.1;
+            e.navX = null; e.navY = null;
+            return escBest;
+          }
+        }
+        /* la catena di waypoint del percorso si segue tutta,
+           angolo dopo angolo, finché il giocatore non si è
+           spostato parecchio: ripianificare a ogni angolo
+           raggiunto costava un Dijkstra a nemico e faceva
+           oscillare tra due angoli quasi equivalenti */
+        if (e.navX != null &&
+            Math.hypot(tx - e.navTx, ty - e.navTy) < 260) {
+          if (Math.hypot(e.navX - e.x, e.navY - e.y) > 12) {
+            return { x: e.navX, y: e.navY };
+          }
+          if (e.navPath && e.navPath.length) {
+            var nextWp = e.navPath.shift();
+            e.navX = nextWp.x; e.navY = nextWp.y;
+            return { x: e.navX, y: e.navY };
+          }
+        }
+        /* Grafo di visibilità (nodi fissi dalla cache statica):
+           Dijkstra sul percorso totale più corto: niente minimi
+           locali, niente oscillazioni tra due angoli. Il margine
+           degli archi interni è arrotondato per eccesso al pixel,
+           così le taglie simili condividono la stessa cache */
+        var padC = Math.max(30, clampPad + 18);
+        var padEdge = clampPad + 2;
+        var staticGraph = navStaticGraph(cfg, padC, Math.ceil(padEdge));
+        var nodes = [{ x: e.x, y: e.y }].concat(staticGraph.nodes);
         var targetIdx = nodes.length;
         nodes.push({ x: tx, y: ty });
         var n = nodes.length;
@@ -5107,9 +5814,15 @@
                non avrebbe nessun arco in uscita e resterebbe lì:
                in quel caso gli archi di partenza usano margine
                minimo e il clamp lo fa scivolare fuori */
-            var pad = v === targetIdx ? Math.max(8, clampPad * 0.75)
-                    : u === 0 && cscRectHit(e.x, e.y, padEdge) ? 2 : padEdge;
-            if (!cscLineClear(nodes[u].x, nodes[u].y, nodes[v].x, nodes[v].y, pad)) continue;
+            if (u > 0 && v > 0 && v < targetIdx) {
+              /* arco tra nodi fissi: già calcolato nella cache */
+              if (!staticGraph.adj[u - 1][v - 1]) continue;
+            } else {
+              var pad = v === targetIdx ? Math.max(8, clampPad * 0.75)
+                      : u === 0 && cscRectHit(e.x, e.y, padEdge) ? 2
+                      : Math.ceil(padEdge);
+              if (!cscLineClear(nodes[u].x, nodes[u].y, nodes[v].x, nodes[v].y, pad)) continue;
+            }
             var w = Math.hypot(nodes[v].x - nodes[u].x, nodes[v].y - nodes[u].y);
             if (distA[u] + w < distA[v]) { distA[v] = distA[u] + w; prevA[v] = u; }
           }
@@ -5131,11 +5844,14 @@
             var fn = nodes[fchain[fi2]];
             if (Math.hypot(fn.x - e.x, fn.y - e.y) > 12) {
               e.navX = fn.x; e.navY = fn.y;
+              e.navPath = fchain.slice(fi2 + 1).map(function (ni) {
+                return { x: nodes[ni].x, y: nodes[ni].y };
+              });
               e.navTx = tx; e.navTy = ty;
               return { x: e.navX, y: e.navY };
             }
           }
-          e.navX = null; e.navY = null; return null;
+          e.navX = null; e.navY = null; e.navPath = null; return null;
         }
         /* primo nodo della catena oltre il raggio di arrivo: un
            nodo appena raggiunto non va ri-scelto, ma un varco
@@ -5147,11 +5863,16 @@
           var cn = nodes[chain[ci]];
           if (Math.hypot(cn.x - e.x, cn.y - e.y) > 12) {
             e.navX = cn.x; e.navY = cn.y;
+            e.navPath = chain.slice(ci + 1)
+              .filter(function (ni) { return ni !== targetIdx; })
+              .map(function (ni) {
+                return { x: nodes[ni].x, y: nodes[ni].y };
+              });
             e.navTx = tx; e.navTy = ty;
             return { x: e.navX, y: e.navY };
           }
         }
-        e.navX = null; e.navY = null; return null;
+        e.navX = null; e.navY = null; e.navPath = null; return null;
       }
 
       /* Piastrelle di pascolo alpino pre-disegnate: erba bassa e
@@ -5299,7 +6020,7 @@
 
       /* ============================ Stato di partita ============================ */
       var gameState = "title";        /* title | mainmenu | customize | menu | options | changelog | playing | paused | levelup | bossdown | gameover | victory */
-      var currentChapter = 1;         /* 1 montagna | 2 arena | 3 barberia | 4 CSC | 5 fornaio | 6 Goldbet | 7 Cinema (anteprima) */
+      var currentChapter = 1;         /* 1 montagna | 2 arena | 3 barberia | 4 CSC | 5 fornaio | 6 Goldbet | 7 Cinema | 8 Gufo (anteprima) */
       var playerPushX = 0, playerPushY = 0; /* spinta del getto del phon */
       var gameTime = 0, kills = 0;
       var level = 1, xp = 0, pendingLevels = 0;
@@ -5373,14 +6094,14 @@
       }
       /* Pressione spawn per capitolo (taratura difficoltà):
          Montagna, Clash Royale, Vecchia Bastarda e Goldbet +10%,
-         CSC +25%, Parrucchiere e Cinema invariati. Scala
+         CSC +25%, Gufo +5%, Parrucchiere e Cinema invariati. Scala
          l'intervallo di spawn ordinario e dei rinforzi boss
          (diviso per la pressione, sopra ritocco Goldbet x1,18 e
          surge Montagna), i tetti contemporanei (godCap, con la
          quantità del God menu che continua a scalare sopra) e i
          conteggi delle ondate (waveCount, arrotondati).
          Evocazioni di mini-boss e boss non scalate. */
-      var SPAWN_PRESSURE = { 1: 1.10, 2: 1.10, 3: 1, 4: 1.25, 5: 1.10, 6: 1.10, 7: 1 };
+      var SPAWN_PRESSURE = { 1: 1.10, 2: 1.10, 3: 1, 4: 1.25, 5: 1.10, 6: 1.10, 7: 1, 8: 1.05 };
       function spawnPressure() { return SPAWN_PRESSURE[currentChapter] || 1; }
       function waveCount(n) { return Math.round(n * spawnPressure()); }
       function godCap(n) { return Math.round(n * spawnPressure() * god.qty / 100); }
@@ -5445,6 +6166,53 @@
         }
         return 1;
       }
+      /* Dinamica Gufo (solo capitolo 8, anteprima): la pelata
+         riflette la luce dei lampioni. La barra Luce è la
+         percentuale di danno del raggio (e della sua bruciatura,
+         che deriva dal raggio): parte al 100%, fuori dal fascio
+         dei lampioni cala del 2% al secondo fino a un minimo del
+         20% (40s da piena a minima), sotto il fascio si ricarica
+         del 25% al secondo fino al 100% (3,2s da minima a piena).
+         Le altre armi (fulmine, flash, rasoi, pizzichi, goccia)
+         non sono toccate, come nel buio del Cinema. La barra
+         scorre anche da granchio e da pellicano (in volo il
+         pellicano si ricarica passando nel fascio): conta solo
+         la posizione, la pausa la congela come tutto il resto
+         perché update() gira solo in "playing". */
+      var GUFO_LIGHT_MIN = 20, GUFO_LIGHT_MAX = 100;
+      var GUFO_LIGHT_DECAY = 2;    /* % al secondo fuori dal fascio */
+      var GUFO_LIGHT_CHARGE = 25;  /* % al secondo sotto un lampione */
+      var GUFO_LAMP_POOL_RX = 84, GUFO_LAMP_POOL_RY = 55; /* pozza di luce a terra: fascio e zona di ricarica */
+      var gufoLight = 100;         /* % di danno del raggio */
+      var gufoLightCharging = false;
+      function gufoLampHead(ob) {
+        return { x: ob.x + ob.w / 2 + (ob.dir || 1) * 58, y: ob.y + ob.h - 90 };
+      }
+      function gufoLampPool(ob) {
+        return { x: gufoLampHead(ob).x, y: ob.y + ob.h + 20 };
+      }
+      function gufoInLampLight(x, y) {
+        if (currentChapter !== 8) return false;
+        for (var li = 0; li < GUFO_OBSTACLES.length; li++) {
+          var ob = GUFO_OBSTACLES[li];
+          if (ob.kind !== "gufoLamp") continue;
+          var pool = gufoLampPool(ob);
+          var dx = (x - pool.x) / GUFO_LAMP_POOL_RX;
+          var dy = (y - pool.y) / GUFO_LAMP_POOL_RY;
+          if (dx * dx + dy * dy <= 1) return true;
+        }
+        return false;
+      }
+      function updateGufoLight(dt) {
+        if (currentChapter !== 8) { gufoLightCharging = false; return; }
+        gufoLightCharging = gufoInLampLight(player.x, player.y);
+        gufoLight = clamp(gufoLight + (gufoLightCharging
+          ? GUFO_LIGHT_CHARGE : -GUFO_LIGHT_DECAY) * dt,
+          GUFO_LIGHT_MIN, GUFO_LIGHT_MAX);
+      }
+      function gufoRayDamageMul() {
+        return currentChapter === 8 ? gufoLight / 100 : 1;
+      }
       /* Capitolo 2: i Giganti hanno uno spawn dedicato e graduale,
          fuori dal sorteggio comune (vedi update) */
       var nextGiantAt = 150, nextGiantLane = 0, giantSpawnCount = 0;
@@ -5463,22 +6231,22 @@
          bloccato nel menu si vede solo «?». Chi aveva dati di una
          versione precedente (stelle o outfit) risulta con i primi
          cinque capitoli completati. */
-      var CHAPTER_NAMES = ["Montagna", "Clash Royale", "Parrucchiere", "CSC", "Vecchia Bastarda", "Goldbet", "Cinema"];
-      var progress = { unlocked: 1, completed: [false, false, false, false, false, false, false] };
+      var CHAPTER_NAMES = ["Montagna", "Clash Royale", "Parrucchiere", "CSC", "Vecchia Bastarda", "Goldbet", "Cinema", "Gufo"];
+      var progress = { unlocked: 1, completed: [false, false, false, false, false, false, false, false] };
       function saveProgress() {
         try { localStorage.setItem("gioco-pixel-progress", JSON.stringify(progress)); } catch (err) {}
       }
       try {
         var savedProgress = JSON.parse(localStorage.getItem("gioco-pixel-progress") || "null");
         if (savedProgress && typeof savedProgress.unlocked === "number") {
-          progress.unlocked = clamp(Math.round(savedProgress.unlocked), 1, 7);
+          progress.unlocked = clamp(Math.round(savedProgress.unlocked), 1, CHAPTER_NAMES.length);
           if (Array.isArray(savedProgress.completed)) {
-            for (var ci = 0; ci < 7; ci++) progress.completed[ci] = !!savedProgress.completed[ci];
+            for (var ci = 0; ci < CHAPTER_NAMES.length; ci++) progress.completed[ci] = !!savedProgress.completed[ci];
           }
         } else if (savedProgress || localStorage.getItem("gioco-pixel-outfit")) {
           /* dati di una versione precedente: primi cinque completati */
           progress.unlocked = 5;
-          progress.completed = [true, true, true, true, true, false, false];
+          progress.completed = [true, true, true, true, true, false, false, false];
         }
       } catch (err) {}
       /* Riconciliazione: chi ha completato un capitolo trova sbloccato
@@ -5497,7 +6265,7 @@
          precedente o col PIN. Nessun flag permanente di sblocco totale. */
       function chapterUnlocked(n) { return n <= progress.unlocked; }
       function refreshChapterMenu() {
-        for (var n = 1; n <= 7; n++) {
+        for (var n = 1; n <= CHAPTER_NAMES.length; n++) {
           var unlocked = chapterUnlocked(n);
           var card = document.getElementById("chapter-card-" + n);
           var nameEl = document.getElementById("chapter-name-" + n);
@@ -5522,7 +6290,8 @@
         4: { x: 140, y: 430, w: 880, h: 400, bg: "#4f9445" },
         5: { x: 260, y: 110, w: 880, h: 400, bg: "#7ec8e8" },
         6: { x: 150, y: 70, w: 880, h: 400, bg: "#0a1f45" },
-        7: { x: 150, y: 55, w: 880, h: 400, bg: "#160812" }
+        7: { x: 150, y: 55, w: 880, h: 400, bg: "#160812" },
+        8: { x: 70, y: 330, w: 880, h: 400, bg: "#1f4426" }
       };
       function drawChapterThumb(n) {
         /* al primo refresh a inizio script il canvas di gioco non
@@ -5546,7 +6315,19 @@
           list.forEach(function (e) { e.draw(); });
         }
         try {
-          if (n === 7) {
+          if (n === 8) {
+            drawGufo();
+            drawGufoLampPools();
+            var ents8 = [];
+            GUFO_OBSTACLES.forEach(function (ob) {
+              ents8.push({ y: ob.y + ob.h, draw: function () { drawGufoObstacle(ob); } });
+            });
+            GUFO_TREES.forEach(function (t) {
+              ents8.push({ y: t.y, draw: function () { drawCscTree(t); } });
+            });
+            drawSorted(ents8);
+            drawGufoLights();
+          } else if (n === 7) {
             drawCinemaRoom();
             var ents7 = [];
             CINEMA_OBSTACLES.forEach(function (ob) {
@@ -6301,7 +7082,18 @@
         ciak:    { hp: 34, speed: 50, dmg: 10, r: 15, xp: 3, scale: 1.45 }, /* ciak: sbatte l'asta e carica */
         soda:    { hp: 92, speed: 34, dmg: 10, r: 16, xp: 5, scale: 1.5 },  /* bibita: resistente, sputa gocce */
         pellicola:{ hp: 42, speed: 48, dmg: 14, r: 17, xp: 3, scale: 0.72 },/* Pellicola con bobina: mini-boss */
-        camera:  { hp: 6000, speed: 38, dmg: 20, r: 19, xp: 0, scale: 0.52 } /* Macchina da presa: boss */
+        camera:  { hp: 6000, speed: 38, dmg: 20, r: 19, xp: 0, scale: 0.52 }, /* Macchina da presa: boss */
+        /* Gufo (anteprima): densità e statistiche allineate ai
+           capitoli 3-5 e 7. Montenegro mini-boss 1000 HP fissi,
+           Flaviano boss 6000 HP */
+        birra:    { hp: 13, speed: 72, dmg: 6,  r: 11, xp: 1, scale: 1.55 }, /* boccale: base, tanti, saltella */
+        drink:    { hp: 14, speed: 86, dmg: 6,  r: 11, xp: 2, scale: 1.5 },  /* drink in calice: zigzag */
+        redbull:  { hp: 12, speed: 80, dmg: 7,  r: 11, xp: 2, scale: 1.5 },  /* lattina: velocissima a scatti telegrafati */
+        scimmia:  { hp: 20, speed: 64, dmg: 8,  r: 12, xp: 3, scale: 1.4 },  /* scimmietta pupazzo: salta a balzi */
+        lampada:  { hp: 40, speed: 46, dmg: 9,  r: 15, xp: 3, scale: 1.3 },  /* lampada riscaldante: zona di calore telegrafata */
+        hamburger:{ hp: 92, speed: 34, dmg: 10, r: 16, xp: 5, scale: 1.5 },  /* hamburger: lento e resistente, fa da muro */
+        montenegro:{ hp: 42, speed: 48, dmg: 14, r: 17, xp: 3, scale: 0.78 },/* Montenegro: mini-boss, shot ed evocazioni */
+        flaviano: { hp: 6000, speed: 38, dmg: 20, r: 19, xp: 0, scale: 0.55 } /* Flaviano: boss ubriaco, bottiglie a ventaglio */
       };
 
       /* Zona di neve profonda: rallenta il personaggio finché ci sta
@@ -6542,6 +7334,34 @@
         if (safe.length) return safe[Math.floor(Math.random() * safe.length)];
         return farthest || { x: CINEMA_CX, y: 375 };
       }
+      /* Spawn Gufo da strada, parcheggio, interno ed esterno del
+         pub e prati nord/sud: mai addosso al giocatore (minimo
+         330px, altrimenti il punto più lontano), mai dentro un
+         ostacolo né nella striscia sigillata dietro il pub */
+      function gufoSpawnPos() {
+        var spots = [
+          { x: 855, y: 140 }, { x: 855, y: 1480 },          /* strada nord/sud */
+          { x: 1240, y: 300 }, { x: 1240, y: 1100 },        /* parcheggio sterrato */
+          { x: 1130, y: 940 }, { x: 1130, y: 280 },
+          { x: 300, y: 745 }, { x: 430, y: 600 },           /* interno del pub */
+          { x: 360, y: 960 }, { x: 280, y: 470 },
+          { x: 655, y: 900 }, { x: 660, y: 1180 },          /* esterno e sud */
+          { x: 300, y: 200 }, { x: 650, y: 180 },           /* prato nord */
+          { x: 400, y: 1350 }, { x: 900, y: 1400 }          /* prato sud */
+        ];
+        var farthest = null, farthestDist = -1, safe = [];
+        spots.forEach(function (sp) {
+          var cand = { x: sp.x + rnd(-34, 34), y: sp.y + rnd(-24, 24) };
+          cand.x = clamp(cand.x, GUFO_X + 40, GUFO_X + GUFO_W - 40);
+          cand.y = clamp(cand.y, GUFO_Y + 40, GUFO_Y + GUFO_H - 40);
+          if (cscRectHit(cand.x, cand.y, 18)) return;
+          var d = Math.hypot(cand.x - player.x, cand.y - player.y);
+          if (d >= 330) safe.push(cand);
+          if (d > farthestDist) { farthestDist = d; farthest = cand; }
+        });
+        if (safe.length) return safe[Math.floor(Math.random() * safe.length)];
+        return farthest || { x: 855, y: 140 };
+      }
       function spawnEnemy(type, elite, pos, isBoss) {
         /* God menu, quantità nemici: i comuni (orde, ondate,
            rinforzi del boss, evocazioni, divisioni, Giganti)
@@ -6576,7 +7396,8 @@
         var hpMul = 1 + gameTime / (type === "giant" ? 320
                                   : currentChapter >= 3 ? 192
                                   : currentChapter === 2 ? 185 : 160);
-        var p = pos || (currentChapter === 7 ? cinemaSpawnPos()
+        var p = pos || (currentChapter === 8 ? gufoSpawnPos()
+                        : currentChapter === 7 ? cinemaSpawnPos()
                         : currentChapter === 6 ? goldbetSpawnPos()
                         : currentChapter === 5 ? bakerySpawnPos()
                         : currentChapter === 4 ? cscSpawnPos()
@@ -6631,9 +7452,9 @@
              primo getto di phon/spruzzino e prime cariche di Palo
              e Rasoio boss senza il ritardo dell'alleggerimento */
           chargeCd: isBoss ? (type === "levriero" ? 3.0
-                              : type === "shaver" || type === "marco" || type === "vecchia" || type === "camera" ? 3.4 : 3.2)
+                              : type === "shaver" || type === "marco" || type === "vecchia" || type === "camera" || type === "flaviano" ? 3.4 : 3.2)
                   : elite ? (type === "megaknight" ? 2.2
-                             : (type === "barberpole" || type === "tv" || type === "baker" || type === "grattaBig" || type === "pellicola") ? 3.6 : 4.5)
+                             : (type === "barberpole" || type === "tv" || type === "baker" || type === "grattaBig" || type === "pellicola" || type === "montenegro") ? 3.6 : 4.5)
                   : type === "cloud" ? rnd(1.8, 3)
                   : type === "goblin" ? rnd(2.8, 4.2)
                   : type === "phon" ? rnd(2.8, 4)
@@ -6641,12 +7462,12 @@
                   : type === "megaphone" ? rnd(2.8, 4)
                   : type === "soda" ? rnd(3.0, 4.2)
                   : type === "spray" ? rnd(3.2, 4.4) : rnd(1.4, 2.6),
-          summonCd: type === "barberpole" || type === "tv" || type === "baker" || type === "grattaBig" || type === "pellicola" ? 5
+          summonCd: type === "barberpole" || type === "tv" || type === "baker" || type === "grattaBig" || type === "pellicola" || type === "montenegro" ? 5
                   : type === "shaver" || type === "marco" || type === "vecchia" || type === "levriero" || type === "camera" ? 6.5
                   : elite && !isBoss ? 4 : 6,
           spitCd: type === "levriero" ? 2.4
-                  : type === "shaver" || type === "marco" || type === "vecchia" || type === "camera" ? 2.7
-                  : type === "tv" || type === "baker" || type === "grattaBig" || type === "pellicola" ? 3.4 : 2.4, stormCd: 1,
+                  : type === "shaver" || type === "marco" || type === "vecchia" || type === "camera" || type === "flaviano" ? 2.7
+                  : type === "tv" || type === "baker" || type === "grattaBig" || type === "pellicola" || type === "montenegro" ? 3.4 : 2.4, stormCd: 1,
           beamCd: 4.2, beamTick: 0, beamIdx: 0,
           baseScale: base.scale * sizeMul,
           baseR: base.r * sizeMul, grow: 1,
@@ -6676,6 +7497,10 @@
         if (elite && !isBoss) miniBossRef = enemies[enemies.length - 1];
         /* sbuffo colorato all'arrivo in arena: azzurro se spunta dal
            lato blu (alle spalle), arancio dal lato rosso */
+        if (currentChapter === 8 && !elite && !isBoss) {
+          /* sbuffo verde-oro all'arrivo da strada e parcheggio */
+          spawnBurst(p.x, p.y - 12, ["#2e7d46", "#e8b34b", "#ffffff"], 8);
+        }
         if (currentChapter === 7 && !elite && !isBoss) {
           /* sbuffo rosso-oro all'arrivo da corridoi e passaggi */
           spawnBurst(p.x, p.y - 12, ["#c22e3e", "#f2c94c", "#ffffff"], 8);
@@ -6705,6 +7530,30 @@
       }
 
       function pickEnemyType() {
+        if (currentChapter === 8) {
+          var w8 = [["birra", 10]];
+          var lampadaAlive = 0, hamburgerAlive = 0;
+          enemies.forEach(function (en) {
+            if (en.dead) return;
+            if (en.type === "lampada") lampadaAlive += 1;
+            if (en.type === "hamburger") hamburgerAlive += 1;
+          });
+          if (gameTime > 25) w8.push(["drink", Math.min(3.4, 1.4 + (gameTime - 25) / 50)]);
+          if (gameTime > 50) w8.push(["redbull", Math.min(2.8, 1 + (gameTime - 50) / 65)]);
+          if (gameTime > 90) w8.push(["scimmia", Math.min(2.6, 1 + (gameTime - 90) / 65)]);
+          /* tetto alle lampade: mai più di 2 zone di calore insieme */
+          if (gameTime > 115 && lampadaAlive < 2) w8.push(["lampada", Math.min(2.3, 1.1 + (gameTime - 115) / 70)]);
+          /* tetto agli hamburger corazzati: mai più di 2 insieme */
+          if (gameTime > 145 && hamburgerAlive < 2) w8.push(["hamburger", Math.min(2.4, 0.9 + (gameTime - 145) / 70)]);
+          var tot8 = 0;
+          w8.forEach(function (w) { tot8 += w[1]; });
+          var roll8 = Math.random() * tot8;
+          for (var t8 = 0; t8 < w8.length; t8++) {
+            roll8 -= w8[t8][1];
+            if (roll8 <= 0) return w8[t8][0];
+          }
+          return "birra";
+        }
         if (currentChapter === 7) {
           var w7 = [["popcorn", 10]];
           var megaphoneAlive = 0, sodaAlive = 0;
@@ -6930,6 +7779,14 @@
                    : type === "megaphone" ? ["#c22e3e", "#ffffff", "#ffd94d"]
                    : type === "pellicola" ? ["#23262b", "#c7cfd6", "#f2c94c", "#ffffff"]
                    : type === "camera" ? ["#3a4149", "#57b6e8", "#f2c94c", "#c22e3e"]
+                   : type === "birra" ? ["#e8a812", "#ffffff", "#f6c94c"]
+                   : type === "drink" ? ["#e6457a", "#f07818", "#57a639"]
+                   : type === "redbull" ? ["#2f6fd0", "#e64545", "#d9e4ea"]
+                   : type === "lampada" ? ["#17181c", "#ff7b39", "#ffd166"]
+                   : type === "hamburger" ? ["#eeb95e", "#57a639", "#d64533"]
+                   : type === "scimmia" ? ["#8a5a33", "#e8c39a", "#f2d7ae"]
+                   : type === "montenegro" ? ["#7a3b06", "#f2e3b8", "#14663a", "#c9a227"]
+                   : type === "flaviano" ? ["#6d97b8", "#241a12", "#e8b08a", "#e8a812"]
                    : type === "yeti" ? ["#dff3fb", "#8fd0ea", "#ffffff", "#5b7d8f"]
                    : type === "electro" ? ["#57b6e8", "#f2c94c", "#c23b3b", "#3a4149"]
                    : type === "shaver" ? ["#d99a26", "#e8eef2", "#1d2f4a", "#9fb2bd"]
@@ -7104,7 +7961,7 @@
         var winBurst = bossDeath ? bossDeathCenter(bossDeath.e) : { x: player.x, y: player.y - 30 };
         spawnBurst(winBurst.x, winBurst.y, ["#ffd94d", "#ffffff", "#e8c85a", "#7ee787"], 60);
         progress.completed[currentChapter - 1] = true;
-        if (currentChapter < 7 && progress.unlocked < currentChapter + 1) {
+        if (currentChapter < CHAPTER_NAMES.length && progress.unlocked < currentChapter + 1) {
           progress.unlocked = currentChapter + 1;
         }
         saveProgress();
@@ -7357,6 +8214,7 @@
       function showMenu() {
         resetStick();
         document.body.classList.remove("cinema-chapter");
+        document.body.classList.remove("gufo-chapter");
         document.getElementById("pause").classList.remove("show");
         document.body.classList.remove("paused");
         bossDeath = null;
@@ -7381,6 +8239,7 @@
       function showMainMenu(focusId) {
         resetStick();
         document.body.classList.remove("cinema-chapter");
+        document.body.classList.remove("gufo-chapter");
         document.getElementById("pause").classList.remove("show");
         document.body.classList.remove("paused");
         bossDeath = null;
@@ -7422,7 +8281,7 @@
       document.getElementById("changelog-back").addEventListener("click", function () { showOptions("options-changelog"); });
 
       function restartGame(chapter) {
-        if (chapter >= 1 && chapter <= 7) {
+        if (chapter >= 1 && chapter <= CHAPTER_NAMES.length) {
           if (!chapterUnlocked(chapter)) { showMenu(); return; }
           currentChapter = chapter;
         }
@@ -7443,13 +8302,25 @@
         miniBossSpawned = false; bossWarned = false; bossSpawned = false;
         miniBossRef = null; overtime = false; overtimeTime = 0; bossSpawnAt = BOSS_AT;
         cinemaDarkWarnedCycle = -1;
+        gufoLight = 100; gufoLightCharging = false;
         nextGiantAt = MINI_BOSS_AT + 30; nextGiantLane = Math.random() < 0.5 ? 0 : 1; giantSpawnCount = 0;
         snowZones = [];
         currentBoss = null; enemyShots = [];
         fireTimer = 0.3; aim = { x: 0, y: 1 }; razorAngle = 0;
         playerPushX = 0; playerPushY = 0;
         document.body.classList.toggle("cinema-chapter", currentChapter === 7);
-        if (currentChapter === 7) { player.x = CINEMA_START.x; player.y = CINEMA_START.y; }
+        document.body.classList.toggle("gufo-chapter", currentChapter === 8);
+        if (currentChapter === 8) {
+          player.x = GUFO_START.x; player.y = GUFO_START.y;
+          /* grafi di navigazione precalcolati ora (comuni e
+             mini-boss/boss), niente scatti alla prima ripianificazione */
+          var gufoNavCfg = navCfg();
+          [9, 10, 11, 12].forEach(function (pe8) {
+            navStaticGraph(gufoNavCfg, 30, pe8);
+          });
+          navStaticGraph(gufoNavCfg, 38, 22);
+        }
+        else if (currentChapter === 7) { player.x = CINEMA_START.x; player.y = CINEMA_START.y; }
         else if (currentChapter === 6) { player.x = GOLD_START.x; player.y = GOLD_START.y; }
         else if (currentChapter === 5) { player.x = BAK_START.x; player.y = BAK_START.y; }
         else if (currentChapter === 4) { player.x = CSC_START.x; player.y = CSC_START.y; }
@@ -7471,6 +8342,11 @@
         if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
         hintLockUntil = 0;
         hideHint();
+        /* Gufo: avviso lampioni a inizio partita, pochi secondi
+           e senza bloccare il gioco (hint non intercetta tocchi) */
+        if (currentChapter === 8) {
+          showHint("Resta sotto i lampioni per ricaricare il danno del raggio", 5000);
+        }
         updateHud(true);
       }
       document.getElementById("restart").addEventListener("click", function () { restartGame(); });
@@ -7482,6 +8358,7 @@
       document.getElementById("play-5").addEventListener("click", function () { restartGame(5); });
       document.getElementById("play-6").addEventListener("click", function () { restartGame(6); });
       document.getElementById("play-7").addEventListener("click", function () { restartGame(7); });
+      document.getElementById("play-8").addEventListener("click", function () { restartGame(8); });
       var resetArmed = false, resetArmTimer = null;
       document.getElementById("progress-reset").addEventListener("click", function () {
         var btn = document.getElementById("progress-reset");
@@ -7499,7 +8376,7 @@
         clearTimeout(resetArmTimer);
         resetArmed = false;
         btn.classList.remove("armed");
-        progress = { unlocked: 1, completed: [false, false, false, false, false, false, false] };
+        progress = { unlocked: 1, completed: [false, false, false, false, false, false, false, false] };
         saveProgress();
         refreshChapterMenu();
         btn.textContent = "Progressi azzerati";
@@ -9294,6 +10171,9 @@
       var shampooWrapEl = document.getElementById("shampoo-wrap");
       var shampooFillEl = document.getElementById("shampoo-fill");
       var shampooTimeEl = document.getElementById("shampoo-time");
+      var lightWrapEl = document.getElementById("light-wrap");
+      var lightFillEl = document.getElementById("light-fill");
+      var lightTextEl = document.getElementById("light-text");
       var chapterFillEl = document.getElementById("chapter-fill");
       var chapterWrapEl = document.getElementById("chapter-wrap");
       var chapterTickMiniEl = document.getElementById("chapter-tick-mini");
@@ -9378,7 +10258,9 @@
           var bossPct = Math.round(clamp(currentBoss.hp / currentBoss.maxHp, 0, 1) * 100);
           setHud("bossW", bossFillEl.style, "width", bossPct + "%");
           setHud("bossT", bossLabelEl, "textContent",
-                 (currentBoss.type === "camera" ? "🎥 Macchina da presa"
+                 (currentBoss.type === "flaviano" ? "🍺 Flaviano"
+                  : currentBoss.type === "montenegro" ? "🍾 Montenegro · mini-boss"
+                  : currentBoss.type === "camera" ? "🎥 Macchina da presa"
                   : currentBoss.type === "pellicola" ? "🎞️ Pellicola · mini-boss"
                   : currentBoss.type === "levriero" ? "🐕 Romolo"
                   : currentBoss.type === "grattaBig" ? "🎟️ Gratta e Vinci · mini-boss"
@@ -9418,6 +10300,25 @@
                  Math.ceil(shampooTimer) + "s");
           shampooFillEl.className = shampooTimer <= 2 ? "urgent" : "";
           shampooWrapEl.setAttribute("aria-valuenow", shampooPct);
+        }
+        /* Barra Luce: solo Gufo, visibile in partita (anche in
+           pausa e al level up, come lo shampoo); in ricarica si
+           illumina e mostra la freccetta */
+        var lightActive = currentChapter === 8 &&
+          (gameState === "playing" || gameState === "levelup" || gameState === "paused");
+        lightWrapEl.classList.toggle("show", lightActive);
+        if (lightActive) {
+          var lightPct = Math.round(gufoLight);
+          setHud("lightW", lightFillEl.style, "width", gufoLight.toFixed(1) + "%");
+          setHud("lightT", lightTextEl, "textContent",
+                 "Luce " + lightPct + "%" +
+                 (gufoLightCharging && gufoLight < GUFO_LIGHT_MAX ? " \u25B2" : ""));
+          lightFillEl.className = (gufoLight <= 30 ? "low" : "") +
+                                  (gufoLightCharging ? " charging" : "");
+          lightWrapEl.classList.toggle("charging", gufoLightCharging);
+          lightWrapEl.setAttribute("aria-valuenow", lightPct);
+        } else {
+          lightWrapEl.classList.remove("charging");
         }
         hudBottomCss = hudEl.offsetTop + hudEl.offsetHeight;
       }
@@ -11390,6 +12291,513 @@
         });
       }
 
+      /* ===== Capitolo 8: il Gufo visto dall'alto =====
+         Sera: erba scura, lampioni caldi, lucine a filo sull'esterno,
+         LED blu del bancone dentro. Interno ed esterno sono due metà
+         nette dello stesso pub: dentro pavimento grigio e mura, fuori
+         asfalto scuro, recinzione bassa e albero, niente ombrelloni */
+      var GUFO_STRING_Y = [438, 762, 1088];
+      function drawGufo() {
+        var i, x, y;
+        /* erba serale attorno alla zona */
+        ctx.fillStyle = "#1f4426"; ctx.fillRect(GUFO_X - 60, GUFO_Y - 60, GUFO_W + 120, GUFO_H + 120);
+        ctx.fillStyle = "#26512e"; ctx.fillRect(GUFO_X - 60, GUFO_Y - 60, GUFO_W + 120, 420);
+        var gr8 = mulberry32(20261226);
+        for (i = 0; i < 320; i++) {
+          ctx.fillStyle = gr8() < 0.5 ? "rgba(16,44,22,0.55)" : "rgba(96,160,84,0.35)";
+          ctx.fillRect(GUFO_X - 30 + gr8() * (GUFO_W + 60), GUFO_Y - 30 + gr8() * (GUFO_H + 60), 5, 3);
+        }
+        [[300, 250, 120, 40], [1150, 1330, 130, 44], [260, 1300, 110, 38], [620, 1280, 90, 32]].forEach(function (wp) {
+          ctx.fillStyle = "rgba(140,120,80,0.20)";
+          ctx.beginPath(); ctx.ellipse(wp[0], wp[1], wp[2], wp[3], 0.3, 0, Math.PI * 2); ctx.fill();
+        });
+        /* piazzali lastricati a nord e a sud del pub, verso la strada */
+        ctx.fillStyle = "#7d7a72"; ctx.fillRect(470, 292, 305, 88);
+        ctx.fillRect(470, 1140, 305, 104);
+        ctx.fillStyle = "#8a877e"; ctx.fillRect(470, 292, 305, 44);
+        ctx.fillRect(470, 1140, 305, 52);
+        ctx.strokeStyle = "rgba(52,52,50,0.45)"; ctx.lineWidth = 2;
+        for (x = 470; x <= 775; x += 44) {
+          ctx.beginPath(); ctx.moveTo(x, 292); ctx.lineTo(x, 380); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x, 1140); ctx.lineTo(x, 1244); ctx.stroke();
+        }
+        /* parcheggio sterrato in ghiaia a destra, bordo erba e cespugli */
+        ctx.fillStyle = "#7e776b"; ctx.fillRect(1020, 200, 300, 1000);
+        ctx.fillStyle = "#8d867a"; ctx.fillRect(1030, 210, 280, 980);
+        var gh8 = mulberry32(72072);
+        for (i = 0; i < 520; i++) {
+          ctx.fillStyle = gh8() < 0.5 ? "rgba(70,64,54,0.40)" : "rgba(216,208,192,0.38)";
+          ctx.fillRect(1028 + gh8() * 284, 208 + gh8() * 984, 4, 3);
+        }
+        ctx.strokeStyle = "rgba(88,80,68,0.55)"; ctx.lineWidth = 13; ctx.lineCap = "round";
+        [[1090, 300, 1180, 620], [1120, 900, 1060, 1140], [1240, 420, 1170, 820]].forEach(function (tr) {
+          ctx.beginPath(); ctx.moveTo(tr[0], tr[1]);
+          ctx.quadraticCurveTo((tr[0] + tr[2]) / 2 + 34, (tr[1] + tr[3]) / 2, tr[2], tr[3]); ctx.stroke();
+        });
+        ctx.lineCap = "butt";
+        /* marciapiedi ai due lati della strada */
+        ctx.fillStyle = "#969ca0"; ctx.fillRect(730, GUFO_Y - 60, 45, GUFO_H + 120);
+        ctx.fillRect(975, GUFO_Y - 60, 45, GUFO_H + 120);
+        ctx.fillStyle = "#a8aeb2"; ctx.fillRect(730, GUFO_Y - 60, 10, GUFO_H + 120);
+        ctx.fillRect(1010, GUFO_Y - 60, 10, GUFO_H + 120);
+        ctx.strokeStyle = "rgba(70,76,82,0.55)"; ctx.lineWidth = 2;
+        for (y = GUFO_Y - 40; y < GUFO_Y + GUFO_H + 60; y += 42) {
+          ctx.beginPath(); ctx.moveTo(730, y); ctx.lineTo(775, y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(975, y); ctx.lineTo(1020, y); ctx.stroke();
+        }
+        /* via A. Volta: asfalto per tutta la lunghezza, righe di
+           bordo, mezzeria tratteggiata e strisce pedonali davanti
+           al varco dell'esterno */
+        ctx.fillStyle = "#2b3038"; ctx.fillRect(775, GUFO_Y - 60, 200, GUFO_H + 120);
+        ctx.fillStyle = "#343a44"; ctx.fillRect(783, GUFO_Y - 60, 184, GUFO_H + 120);
+        var as8 = mulberry32(555072);
+        for (i = 0; i < 220; i++) {
+          ctx.fillStyle = as8() < 0.5 ? "rgba(16,19,24,0.40)" : "rgba(190,200,212,0.22)";
+          ctx.fillRect(786 + as8() * 178, GUFO_Y - 40 + as8() * (GUFO_H + 80), 4, 3);
+        }
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.fillRect(785, GUFO_Y - 60, 5, GUFO_H + 120);
+        ctx.fillRect(960, GUFO_Y - 60, 5, GUFO_H + 120);
+        ctx.fillStyle = "#f2c94c";
+        for (y = GUFO_Y - 30; y < GUFO_Y + GUFO_H + 60; y += 78) ctx.fillRect(872, y, 6, 44);
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        for (x = 792; x < 958; x += 30) ctx.fillRect(x, 558, 18, 64);
+        [[828, 360], [922, 820], [830, 1330]].forEach(function (mh) {
+          ctx.fillStyle = "#23262b";
+          ctx.beginPath(); ctx.arc(mh[0], mh[1], 13, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#6b7683"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(mh[0], mh[1], 9, 0, Math.PI * 2); ctx.stroke();
+        });
+        /* esterno del pub: asfalto scuro all'aperto, come la
+           strada ma un filo più consumato: chiazze, graniglia e
+           qualche crepa, niente piastrelle */
+        ctx.fillStyle = "#2e3239"; ctx.fillRect(470, 380, 260, 760);
+        ctx.fillStyle = "#353a42"; ctx.fillRect(478, 388, 244, 744);
+        [[540, 520, 92, 46], [648, 880, 84, 52], [548, 1040, 76, 40],
+         [660, 470, 66, 36], [600, 700, 110, 44]].forEach(function (ap) {
+          ctx.fillStyle = "rgba(18,21,26,0.28)";
+          ctx.beginPath(); ctx.ellipse(ap[0], ap[1], ap[2], ap[3], 0.25, 0, Math.PI * 2); ctx.fill();
+        });
+        var asOut = mulberry32(7202608);
+        for (i = 0; i < 460; i++) {
+          ctx.fillStyle = asOut() < 0.5 ? "rgba(14,17,21,0.45)" : "rgba(186,196,208,0.20)";
+          ctx.fillRect(474 + asOut() * 252, 384 + asOut() * 752, 4, 3);
+        }
+        ctx.strokeStyle = "rgba(16,19,24,0.55)"; ctx.lineWidth = 2; ctx.lineCap = "round";
+        [[500, 600, 566, 648], [690, 760, 624, 824], [516, 960, 584, 922]].forEach(function (cr) {
+          ctx.beginPath(); ctx.moveTo(cr[0], cr[1]);
+          ctx.lineTo((cr[0] + cr[2]) / 2 + 10, (cr[1] + cr[3]) / 2 - 8);
+          ctx.lineTo(cr[2], cr[3]); ctx.stroke();
+        });
+        ctx.lineCap = "butt";
+        /* interno del pub: pavimento grigio a piastrelle */
+        ctx.fillStyle = "#787e86"; ctx.fillRect(100, 380, 370, 760);
+        for (y = 380; y < 1140; y += 42) {
+          for (x = 100; x < 470; x += 42) {
+            var oddIn = (Math.round((x - 100) / 42) + Math.round((y - 380) / 42)) % 2 === 0;
+            ctx.fillStyle = oddIn ? "#828892" : "#6e747d";
+            ctx.fillRect(x, y, Math.min(42, 470 - x), Math.min(42, 1140 - y));
+          }
+        }
+        /* tappeto della zona divanetti e zerbino della porta */
+        ctx.fillStyle = "#5c2430"; ctx.fillRect(120, 956, 232, 158);
+        ctx.strokeStyle = "rgba(242,201,76,0.55)"; ctx.lineWidth = 3;
+        ctx.strokeRect(128, 964, 216, 142);
+        ctx.fillStyle = "#3a3f47"; ctx.fillRect(428, 706, 66, 78);
+        ctx.strokeStyle = "#e8b34b"; ctx.lineWidth = 2.5;
+        ctx.strokeRect(433, 711, 56, 68);
+        /* mura del pub: pietra scura con bordo chiaro sopra */
+        ctx.fillStyle = "#453a30";
+        ctx.fillRect(100, 380, 18, 760); ctx.fillRect(100, 380, 370, 18);
+        ctx.fillRect(100, 1122, 370, 18);
+        ctx.fillRect(452, 380, 18, 320); ctx.fillRect(452, 790, 18, 350);
+        ctx.fillStyle = "#6b5a48";
+        ctx.fillRect(100, 380, 18, 6); ctx.fillRect(100, 380, 370, 6);
+        ctx.fillRect(100, 1122, 370, 6);
+        ctx.fillRect(452, 380, 18, 6); ctx.fillRect(452, 790, 18, 6);
+        ctx.fillStyle = "rgba(232,220,196,0.35)";
+        ctx.fillRect(116, 380, 2, 760); ctx.fillRect(100, 396, 370, 2);
+        ctx.fillRect(100, 1120, 370, 2); ctx.fillRect(450, 380, 2, 320);
+        ctx.fillRect(450, 790, 2, 350);
+        /* finestre della facciata tra interno ed esterno: vetro
+           caldo con telaio e traversa */
+        [[462, 600], [812, 898]].forEach(function (win) {
+          ctx.fillStyle = "#2e2620"; ctx.fillRect(446, win[0], 30, win[1] - win[0]);
+          ctx.fillStyle = "#f7c873"; ctx.fillRect(450, win[0] + 5, 22, win[1] - win[0] - 10);
+          ctx.fillStyle = "rgba(255,243,196,0.85)";
+          ctx.fillRect(453, win[0] + 10, 7, win[1] - win[0] - 20);
+          ctx.fillStyle = "#2e2620";
+          ctx.fillRect(459, win[0] + 4, 4, win[1] - win[0] - 8);
+          for (var wy = win[0] + 42; wy < win[1] - 8; wy += 42) ctx.fillRect(450, wy, 22, 4);
+        });
+        /* porta tra esterno e interno: soglia in legno, anta aperta
+           verso l'interno e luce calda che esce */
+        ctx.fillStyle = "rgba(255,205,110,0.20)";
+        ctx.beginPath();
+        ctx.moveTo(470, 700); ctx.lineTo(560, 664); ctx.lineTo(560, 826); ctx.lineTo(470, 790);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#8a6238"; ctx.fillRect(446, 700, 30, 90);
+        ctx.fillStyle = "#a67c4a"; ctx.fillRect(450, 704, 22, 82);
+        ctx.save();
+        ctx.translate(452, 706); ctx.rotate(0.62);
+        ctx.fillStyle = "#5a4030"; ctx.fillRect(0, 0, 12, 84);
+        ctx.fillStyle = "#f7c873"; ctx.fillRect(3, 10, 6, 26);
+        ctx.fillStyle = "#e8b34b";
+        ctx.beginPath(); ctx.arc(9, 66, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        /* porta del bagno sulla parete ovest dell'interno, a sud
+           del bancone, senza cartello */
+        ctx.fillStyle = "#2e2620"; ctx.fillRect(94, 856, 30, 96);
+        ctx.fillStyle = "#7a5a3a"; ctx.fillRect(98, 860, 22, 88);
+        ctx.strokeStyle = "#4a3626"; ctx.lineWidth = 2.5;
+        ctx.strokeRect(102, 868, 14, 32); ctx.strokeRect(102, 910, 14, 30);
+        ctx.fillStyle = "#e8b34b";
+        ctx.beginPath(); ctx.arc(116, 906, 3.5, 0, Math.PI * 2); ctx.fill();
+        /* siepi e cespugli ai bordi: dietro il pub, lungo lo
+           sterrato e a nord/sud della zona */
+        [[150, 352], [300, 348], [1328, 520], [1328, 720], [1328, 1080],
+         [1080, 176], [1240, 176], [180, 1172], [1180, 1232]].forEach(function (bs) {
+          ctx.fillStyle = "#1d4a28";
+          ctx.beginPath(); ctx.arc(bs[0], bs[1], 19, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#2d6b34";
+          ctx.beginPath(); ctx.arc(bs[0] - 5, bs[1] - 6, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#4da344";
+          ctx.beginPath(); ctx.arc(bs[0] + 6, bs[1] - 9, 7, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.textAlign = "center";
+      }
+      function drawGufoObstacle(ob) {
+        var x = ob.x, y = ob.y, w = ob.w, h = ob.h, i;
+        if (ob.kind === "gufoWall") return; /* già disegnata in drawGufo */
+        if (ob.kind === "car" || ob.kind === "carV") { drawBakeryObstacle(ob); return; }
+        ctx.fillStyle = "rgba(10,18,14,0.34)";
+        ctx.beginPath();
+        ctx.ellipse(x + w / 2 + 4, y + h + 5, w * 0.52, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (ob.kind === "gufoBackWall") {
+          /* muro in pietra dietro il pub: corpo scuro, cimasa
+             chiara e giunti dei blocchi */
+          ctx.fillStyle = "#453a30"; ctx.fillRect(x, y, w, h);
+          ctx.fillStyle = "#5d4c3c"; ctx.fillRect(x + 3, y + 3, w - 6, h - 6);
+          ctx.fillStyle = "#6b5a48";
+          if (w > h) ctx.fillRect(x, y, w, 5); else ctx.fillRect(x, y, 5, h);
+          ctx.strokeStyle = "rgba(30,24,18,0.55)"; ctx.lineWidth = 2;
+          if (w > h) {
+            for (i = x + 24; i < x + w - 4; i += 24) {
+              ctx.beginPath(); ctx.moveTo(i, y + 3); ctx.lineTo(i, y + h - 3); ctx.stroke();
+            }
+          } else {
+            for (i = y + 24; i < y + h - 4; i += 24) {
+              ctx.beginPath(); ctx.moveTo(x + 3, i); ctx.lineTo(x + w - 3, i); ctx.stroke();
+            }
+          }
+          ctx.fillStyle = "rgba(232,220,196,0.35)";
+          if (w > h) ctx.fillRect(x, y + h - 2, w, 2); else ctx.fillRect(x + w - 2, y, 2, h);
+        } else if (ob.kind === "gufoCounter") {
+          /* scaffali bottiglie dietro il bancone, contro il muro */
+          ctx.fillStyle = "#241a14"; ctx.fillRect(x, y, 26, h);
+          var bottleCols = ["#57b6e8", "#7ee787", "#e64545", "#f2c94c", "#c084fc", "#ff9a3c"];
+          for (i = 0; i < 19; i++) {
+            ctx.fillStyle = bottleCols[i % bottleCols.length];
+            ctx.fillRect(x + 5, y + 12 + i * 18.4, 7, 12);
+            ctx.fillStyle = bottleCols[(i + 3) % bottleCols.length];
+            ctx.fillRect(x + 15, y + 12 + i * 18.4, 7, 12);
+          }
+          ctx.fillStyle = "#4a3626";
+          for (i = 0; i <= 4; i++) ctx.fillRect(x, y + i * (h / 4) - 2, 26, 4);
+          /* bancone scuro più corto e meno profondo, LED blu stile
+             Twenty lungo il fronte e sgabelli davanti */
+          ctx.fillStyle = "#17191d"; ctx.fillRect(x + 28, y + 6, 62, h - 12);
+          ctx.fillStyle = "#23262b"; ctx.fillRect(x + 24, y, 70, h);
+          ctx.fillStyle = "#343a44"; ctx.fillRect(x + 24, y, 70, 8);
+          ctx.fillRect(x + 24, y + h - 8, 70, 8);
+          var ledPulse = 0.75 + 0.25 * Math.sin(elapsed * 2.6);
+          ctx.fillStyle = "rgba(62,140,255," + (0.20 * ledPulse) + ")";
+          ctx.fillRect(x + 94, y + 4, 36, h - 8);
+          ctx.fillStyle = "#2f7fe0"; ctx.fillRect(x + 88, y + 4, 6, h - 8);
+          ctx.fillStyle = "#aee3ff"; ctx.fillRect(x + 90, y + 4, 2.5, h - 8);
+          /* spillatori, bicchieri e bottiglie sul piano */
+          [70, 160, 250].forEach(function (ty) {
+            ctx.fillStyle = "#c3ccd4"; ctx.fillRect(x + 36, y + ty, 16, 7);
+            ctx.fillRect(x + 48, y + ty - 9, 5, 10);
+            ctx.fillStyle = "#343a44"; ctx.fillRect(x + 34, y + ty - 4, 8, 8);
+          });
+          for (i = 0; i < 7; i++) {
+            ctx.fillStyle = i % 2 ? "#f2c94c" : "#e8eef2";
+            ctx.fillRect(x + 64, y + 34 + i * 46, 9, 11);
+            ctx.fillStyle = bottleCols[i % bottleCols.length];
+            ctx.fillRect(x + 78, y + 30 + i * 46, 6, 15);
+          }
+          /* gufo inciso sul piano, in fondo al bancone */
+          ctx.fillStyle = "#e8b34b";
+          ctx.beginPath(); ctx.arc(x + 59, y + h - 34, 15, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#23262b";
+          ctx.beginPath(); ctx.arc(x + 53, y + h - 37, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(x + 65, y + h - 37, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(x + 55, y + h - 28); ctx.lineTo(x + 63, y + h - 28); ctx.lineTo(x + 59, y + h - 22);
+          ctx.closePath(); ctx.fill();
+          /* sgabelli tondi davanti al bancone */
+          for (i = 0; i < 6; i++) {
+            var sy = y + 28 + i * 56;
+            ctx.fillStyle = "#343a44"; ctx.fillRect(x + 107, sy + 8, 6, 16);
+            ctx.beginPath(); ctx.ellipse(x + 110, sy + 26, 14, 5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#6e2b3a";
+            ctx.beginPath(); ctx.ellipse(x + 110, sy, 16, 12, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#8e3a4c";
+            ctx.beginPath(); ctx.ellipse(x + 106, sy - 4, 10, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (ob.kind === "gufoTableIn" || ob.kind === "gufoTableOut") {
+          /* tavolo tondo con 4 sedie e candela: dentro scuro, fuori
+             legno chiaro, niente ombrellone */
+          var cx8 = x + w / 2, cy8 = y + h / 2;
+          var chairCol = ob.kind === "gufoTableIn" ? "#4a3626" : "#8a6238";
+          var seatCol = ob.kind === "gufoTableIn" ? "#6e2b3a" : "#a67c4a";
+          [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(function (dir8) {
+            var chx = cx8 + dir8[0] * (w / 2 - 11), chy = cy8 + dir8[1] * (h / 2 - 11);
+            ctx.fillStyle = chairCol;
+            if (dir8[1] !== 0) ctx.fillRect(chx - 13, chy + dir8[1] * 6 - 4, 26, 8);
+            else ctx.fillRect(chx + dir8[0] * 6 - 4, chy - 13, 8, 26);
+            ctx.fillStyle = seatCol;
+            ctx.fillRect(chx - 11, chy - 11, 22, 22);
+            ctx.fillStyle = "rgba(255,255,255,0.16)";
+            ctx.fillRect(chx - 11, chy - 11, 22, 6);
+          });
+          ctx.fillStyle = "#5a4030";
+          ctx.beginPath(); ctx.ellipse(cx8, cy8 + 5, 27, 23, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = ob.kind === "gufoTableIn" ? "#7a5a3a" : "#96693c";
+          ctx.beginPath(); ctx.ellipse(cx8, cy8, 27, 23, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "rgba(46,32,20,0.65)"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.ellipse(cx8, cy8, 21, 17.5, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = "rgba(255,205,110,0.30)";
+          ctx.beginPath(); ctx.arc(cx8, cy8, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#f4ecd8"; ctx.fillRect(cx8 - 3, cy8 - 3, 6, 7);
+          ctx.fillStyle = "#ffb703";
+          ctx.beginPath(); ctx.arc(cx8, cy8 - 6, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#f2c94c";
+          ctx.fillRect(cx8 - 17, cy8 + 8, 7, 8); ctx.fillRect(cx8 + 11, cy8 - 15, 7, 8);
+        } else if (ob.kind === "gufoSquare") {
+          var qx = x + w / 2, qy = y + h / 2;
+          [-1, 1].forEach(function (sd) {
+            ctx.fillStyle = "#4a3626";
+            ctx.fillRect(qx + sd * (w / 2 - 6) - 4, qy - 14, 8, 28);
+            ctx.fillStyle = "#6e2b3a";
+            ctx.fillRect(qx + sd * (w / 2 - 18) - 10, qy - 11, 20, 22);
+          });
+          ctx.fillStyle = "#5a4030"; ctx.fillRect(x + 12, y + 14, w - 24, h - 22);
+          ctx.fillStyle = "#7a5a3a"; ctx.fillRect(x + 10, y + 8, w - 20, h - 22);
+          ctx.strokeStyle = "rgba(46,32,20,0.65)"; ctx.lineWidth = 2.5;
+          ctx.strokeRect(x + 16, y + 14, w - 32, h - 34);
+          ctx.fillStyle = "rgba(255,205,110,0.30)";
+          ctx.beginPath(); ctx.arc(qx, qy - 3, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#f4ecd8"; ctx.fillRect(qx - 3, qy - 6, 6, 7);
+          ctx.fillStyle = "#ffb703";
+          ctx.beginPath(); ctx.arc(qx, qy - 9, 3.2, 0, Math.PI * 2); ctx.fill();
+        } else if (ob.kind === "gufoSofaV" || ob.kind === "gufoSofaH") {
+          /* divanetto bordeaux con cuscini e braccioli */
+          rrFill(ctx, x, y, w, h, 12, "#4c1f2a");
+          rrFill(ctx, x + 5, y + 5, w - 10, h - 10, 9, "#6e2b3a");
+          ctx.fillStyle = "#93505f";
+          if (ob.kind === "gufoSofaV") {
+            for (i = 0; i < 3; i++) ctx.fillRect(x + 12, y + 14 + i * 38, w - 24, 30);
+            ctx.fillStyle = "#4c1f2a";
+            ctx.fillRect(x + 2, y + 2, w - 4, 14); ctx.fillRect(x + 2, y + h - 16, w - 4, 14);
+          } else {
+            for (i = 0; i < 4; i++) ctx.fillRect(x + 16 + i * 42, y + 12, 34, h - 24);
+            ctx.fillStyle = "#4c1f2a";
+            ctx.fillRect(x + 2, y + 2, 14, h - 4); ctx.fillRect(x + w - 16, y + 2, 14, h - 4);
+          }
+          ctx.fillStyle = "#e8b34b";
+          ctx.fillRect(x + w / 2 - 9, y + h / 2 - 9, 18, 18);
+        } else if (ob.kind === "gufoCoffee") {
+          ctx.fillStyle = "#4a3626"; ctx.fillRect(x, y + 4, w, h - 4);
+          ctx.fillStyle = "#7a5a3a"; ctx.fillRect(x - 2, y, w + 4, h - 8);
+          ctx.fillStyle = "#c22e3e"; ctx.fillRect(x + 12, y + 10, 20, 14);
+          ctx.fillStyle = "#f4ecd8"; ctx.fillRect(x + 15, y + 13, 14, 3);
+          ctx.fillStyle = "#f2c94c"; ctx.fillRect(x + w - 24, y + 12, 9, 10);
+        } else if (ob.kind === "gufoArmchair") {
+          rrFill(ctx, x, y, w, h, 12, "#3a2a4c");
+          rrFill(ctx, x + 6, y + 6, w - 12, h - 12, 9, "#54406e");
+          ctx.fillStyle = "#655084"; ctx.fillRect(x + 16, y + 16, w - 32, h - 30);
+          ctx.fillStyle = "#3a2a4c";
+          ctx.fillRect(x + 2, y + 8, 13, h - 16); ctx.fillRect(x + w - 15, y + 8, 13, h - 16);
+          ctx.fillRect(x + 8, y + 2, w - 16, 13);
+        } else if (ob.kind === "gufoBarrels") {
+          /* botti di birra nell'angolo nord, dietro il bancone */
+          [0, 1].forEach(function (bi8) {
+            var bx9 = x + 22 + bi8 * 42, by9 = y + h / 2;
+            ctx.fillStyle = "#5a4030";
+            ctx.beginPath(); ctx.ellipse(bx9, by9 + 4, 20, 17, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#8a6238";
+            ctx.beginPath(); ctx.ellipse(bx9, by9, 20, 17, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#4a3626"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.ellipse(bx9, by9, 14, 11.5, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = "#c3ccd4";
+            ctx.beginPath(); ctx.arc(bx9, by9, 4, 0, Math.PI * 2); ctx.fill();
+          });
+        } else if (ob.kind === "gufoPlant") {
+          /* pianta in vaso contro la parete est dell'interno */
+          ctx.fillStyle = "#8e4a2f";
+          ctx.beginPath(); ctx.ellipse(x + w / 2, y + h - 6, 14, 8, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#2d6b34";
+          [[0, -12, 15], [-11, -4, 11], [11, -4, 11], [0, -22, 11]].forEach(function (lf) {
+            ctx.beginPath(); ctx.arc(x + w / 2 + lf[0], y + h / 2 + lf[1], lf[2], 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.fillStyle = "#4da344";
+          ctx.beginPath(); ctx.arc(x + w / 2 - 4, y + h / 2 - 16, 7, 0, Math.PI * 2); ctx.fill();
+        } else if (ob.kind === "gufoPlanter") {
+          /* fioriera in legno con siepe bassa lungo la recinzione */
+          ctx.fillStyle = "#5a4030"; ctx.fillRect(x, y + 8, w, h - 8);
+          ctx.fillStyle = "#7a5a3a"; ctx.fillRect(x - 2, y + 5, w + 4, 7);
+          for (i = 0; i < Math.floor(w / 30); i++) {
+            var px8 = x + 18 + i * 30;
+            ctx.fillStyle = "#2d6b34";
+            ctx.beginPath(); ctx.arc(px8, y + 8, 14, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#4da344";
+            ctx.beginPath(); ctx.arc(px8 - 4, y + 3, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = i % 2 ? "#ffd94d" : "#f2a7b8";
+            ctx.fillRect(px8 + 5, y + 1, 4, 4);
+          }
+        } else if (ob.kind === "gufoFence") {
+          /* recinzione bassa in legno: due traverse e pali */
+          var horiz = w > h;
+          ctx.fillStyle = "#6e4a2f";
+          if (horiz) {
+            ctx.fillRect(x, y + 2, w, 4.5); ctx.fillRect(x, y + 9, w, 4.5);
+            for (i = 0; i <= Math.floor(w / 52); i++) {
+              var fx8 = x + 4 + i * 52;
+              ctx.fillStyle = "#5a4030"; ctx.fillRect(fx8 - 4, y - 6, 8, 24);
+              ctx.fillStyle = "#8a6238"; ctx.fillRect(fx8 - 4, y - 6, 8, 4);
+              ctx.fillStyle = "#6e4a2f";
+            }
+          } else {
+            ctx.fillRect(x + 2, y, 4.5, h); ctx.fillRect(x + 9, y, 4.5, h);
+            for (i = 0; i <= Math.floor(h / 52); i++) {
+              var fy8 = y + 4 + i * 52;
+              ctx.fillStyle = "#5a4030"; ctx.fillRect(x - 3, fy8 - 4, 20, 8);
+              ctx.fillStyle = "#8a6238"; ctx.fillRect(x - 3, fy8 - 4, 20, 3.5);
+              ctx.fillStyle = "#6e4a2f";
+            }
+          }
+        } else if (ob.kind === "gufoLamp") {
+          /* lampione sul marciapiede, braccio sulla strada */
+          var lcx8 = x + w / 2, lby8 = y + h, dirL = ob.dir || 1;
+          ctx.fillStyle = "#23262b"; ctx.fillRect(x, y + h - 7, w, 7);
+          ctx.fillStyle = "#4a5058"; ctx.fillRect(lcx8 - 3, lby8 - 92, 6, 92);
+          ctx.fillStyle = "#6b7683"; ctx.fillRect(lcx8 - 3, lby8 - 92, 2.5, 92);
+          ctx.strokeStyle = "#4a5058"; ctx.lineWidth = 5; ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(lcx8, lby8 - 90);
+          ctx.quadraticCurveTo(lcx8 + dirL * 34, lby8 - 100, lcx8 + dirL * 58, lby8 - 94);
+          ctx.stroke();
+          ctx.lineCap = "butt";
+          ctx.fillStyle = "#23262b";
+          ctx.fillRect(lcx8 + dirL * 58 - 11, lby8 - 100, 22, 9);
+          ctx.fillStyle = "#fff7d6";
+          ctx.fillRect(lcx8 + dirL * 58 - 8, lby8 - 93, 16, 4);
+        }
+      }
+      function drawGufoLampPools() {
+        /* pozze di luce a terra sotto i lampioni: è l'area che
+           ricarica la barra Luce, disegnata sul pavimento sotto
+           personaggi e ostacoli; quella dove sta il giocatore
+           in ricarica brilla di più */
+        GUFO_OBSTACLES.forEach(function (ob) {
+          if (ob.kind !== "gufoLamp") return;
+          var pool = gufoLampPool(ob);
+          var pdx = (player.x - pool.x) / GUFO_LAMP_POOL_RX;
+          var pdy = (player.y - pool.y) / GUFO_LAMP_POOL_RY;
+          var active = gufoLightCharging && pdx * pdx + pdy * pdy <= 1;
+          var grad = ctx.createRadialGradient(pool.x, pool.y, 8,
+                                              pool.x, pool.y, GUFO_LAMP_POOL_RX);
+          grad.addColorStop(0, "rgba(255,233,176," + (active ? 0.58 : 0.42) + ")");
+          grad.addColorStop(0.62, "rgba(255,205,110," + (active ? 0.34 : 0.24) + ")");
+          grad.addColorStop(1, "rgba(255,180,80,0)");
+          ctx.save();
+          ctx.translate(pool.x, pool.y);
+          ctx.scale(1, GUFO_LAMP_POOL_RY / GUFO_LAMP_POOL_RX);
+          ctx.translate(-pool.x, -pool.y);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(pool.x, pool.y, GUFO_LAMP_POOL_RX, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,233,176," + (active ? 0.55 : 0.30) + ")";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(pool.x, pool.y, GUFO_LAMP_POOL_RX - 3, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+      function drawGufoLights() {
+        /* aloni caldi: lampioni, lucine a filo sull'esterno, interno
+           e LED blu del bancone, sopra lo scenario come le lampade
+           degli altri capitoli al chiuso */
+        function glow(gx, gy, gr, rgba) {
+          var grad = ctx.createRadialGradient(gx, gy, 6, gx, gy, gr);
+          grad.addColorStop(0, rgba);
+          grad.addColorStop(1, "rgba(255,180,80,0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill();
+        }
+        /* fasci dei lampioni: piramide/trapezio luminoso
+           trasparente dalla testa del lampione alla pozza a
+           terra, con nucleo più chiaro al centro */
+        GUFO_OBSTACLES.forEach(function (ob) {
+          if (ob.kind !== "gufoLamp") return;
+          var head = gufoLampHead(ob), pool = gufoLampPool(ob);
+          var beamGrad = ctx.createLinearGradient(0, head.y, 0, pool.y);
+          beamGrad.addColorStop(0, "rgba(255,240,190,0.34)");
+          beamGrad.addColorStop(1, "rgba(255,205,110,0.10)");
+          ctx.fillStyle = beamGrad;
+          ctx.beginPath();
+          ctx.moveTo(head.x - 10, head.y);
+          ctx.lineTo(head.x + 10, head.y);
+          ctx.lineTo(pool.x + GUFO_LAMP_POOL_RX * 0.92, pool.y);
+          ctx.lineTo(pool.x - GUFO_LAMP_POOL_RX * 0.92, pool.y);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "rgba(255,233,176,0.22)"; ctx.lineWidth = 1.5;
+          ctx.stroke();
+          var coreGrad = ctx.createLinearGradient(0, head.y, 0, pool.y);
+          coreGrad.addColorStop(0, "rgba(255,247,214,0.20)");
+          coreGrad.addColorStop(1, "rgba(255,233,176,0.05)");
+          ctx.fillStyle = coreGrad;
+          ctx.beginPath();
+          ctx.moveTo(head.x - 4, head.y);
+          ctx.lineTo(head.x + 4, head.y);
+          ctx.lineTo(pool.x + GUFO_LAMP_POOL_RX * 0.45, pool.y);
+          ctx.lineTo(pool.x - GUFO_LAMP_POOL_RX * 0.45, pool.y);
+          ctx.closePath(); ctx.fill();
+        });
+        GUFO_OBSTACLES.forEach(function (ob) {
+          if (ob.kind !== "gufoLamp") return;
+          glow(ob.x + ob.w / 2 + (ob.dir || 1) * 58, ob.y + ob.h - 90, 116,
+               "rgba(255,205,110,0.26)");
+        });
+        glow(300, 740, 340, "rgba(255,190,100,0.15)");
+        glow(270, 650, 190, "rgba(72,150,255,0.20)");
+        glow(600, 745, 210, "rgba(255,205,110,0.13)");
+        /* lucine a filo da una parte all'altra dell'esterno */
+        GUFO_STRING_Y.forEach(function (sy8, si8) {
+          ctx.strokeStyle = "rgba(24,20,16,0.75)"; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(472, sy8);
+          ctx.quadraticCurveTo(600, sy8 + 34, 716, sy8);
+          ctx.stroke();
+          for (var bi = 1; bi < 8; bi++) {
+            var bt = bi / 8;
+            var bx8 = (1 - bt) * (1 - bt) * 472 + 2 * (1 - bt) * bt * 600 + bt * bt * 716;
+            var by8 = (1 - bt) * (1 - bt) * sy8 + 2 * (1 - bt) * bt * (sy8 + 34) + bt * bt * sy8;
+            var tw8 = 0.8 + 0.2 * Math.sin(elapsed * 3 + bi * 1.7 + si8 * 2.1);
+            ctx.fillStyle = "rgba(255,205,110," + (0.30 * tw8) + ")";
+            ctx.beginPath(); ctx.arc(bx8, by8 + 6, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#23262b"; ctx.fillRect(bx8 - 2, by8, 4, 5);
+            ctx.fillStyle = "#ffe9b0";
+            ctx.beginPath(); ctx.arc(bx8, by8 + 8, 3.6, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+      }
+
       function drawPlayerShadow() {
         var alt = player.altitude;
         var ps = currentChapter === 7 ? cinemaScale(player.y) : 1;
@@ -11458,7 +12866,7 @@
           var fade = Math.min(1, h.life / 0.16);
           var fire = !!h.fire;
           /* alone luminoso a terra sotto il raggio */
-          var warm = (currentChapter === 3 || currentChapter === 6 || currentChapter === 7) && !fire; /* lampade / luce dello schermo */
+          var warm = (currentChapter === 3 || currentChapter === 6 || currentChapter === 7 || currentChapter === 8) && !fire; /* lampade / luce dello schermo */
           ctx.fillStyle = fire ? "rgba(255,90,40," + (0.20 * fade) + ")"
                                : warm ? "rgba(255,170,60," + (0.20 * fade) + ")"
                                : "rgba(255,217,77," + (0.16 * fade) + ")";
@@ -11558,6 +12966,14 @@
           : e.type === "megaphone" ? (e.state === "aim" ? 1 : Math.floor(elapsed * 5 + e.phase) % 2)
           : (e.type === "pellicola" || e.type === "camera")
           ? Math.floor(elapsed * (e.state === "charge" || e.bossState === "beam" ? 11 : 6) + e.phase) % 2
+          : e.type === "lampada"
+          ? (e.state === "heat" ? 1
+             : e.state === "heatwind" ? Math.floor(elapsed * 8 + e.phase) % 2 : 0)
+          : e.type === "flaviano"
+          ? (e.bossState === "charge" || e.bossState === "recover" ? 1 : 0)
+          : e.type === "scimmia" ? (e.state === "jump" ? 1 : 0)
+          : e.type === "redbull" ? (e.state === "charge" ? 1
+             : Math.floor(e.walkPhase) % 2)
           : (e.type === "phon" && (e.state === "aim" || e.state === "blast"))
           ? Math.floor(elapsed * 11 + e.phase) % 2
           : Math.floor(e.walkPhase) % 2;
@@ -11572,6 +12988,25 @@
         ctx.beginPath();
         ctx.ellipse(e.x, e.y + 3, e.r * persp * 0.95, e.r * persp * 0.34, 0, 0, Math.PI * 2);
         ctx.fill();
+        if (e.type === "lampada" && (e.state === "heatwind" || e.state === "heat")) {
+          /* zona di calore telegrafata: ellisse arancio che pulsa
+             mentre la lampada si scalda, piena quando è accesa */
+          var heatPulse = e.state === "heat"
+            ? 0.30 + Math.sin(elapsed * 9 + e.phase) * 0.07
+            : 0.14 + Math.sin(elapsed * 12 + e.phase) * 0.09;
+          ctx.fillStyle = "rgba(255,107,36," + heatPulse.toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.ellipse(e.x, e.y + 4, 125, 78, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = e.state === "heat"
+            ? "rgba(255,140,50,0.95)" : "rgba(255,170,80,0.85)";
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash(e.state === "heat" ? [] : [9, 7]);
+          ctx.beginPath();
+          ctx.ellipse(e.x, e.y + 4, 125, 78, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
         var jitterX = ((e.type === "icicle" || e.type === "fireball" || e.type === "ball") && e.state === "warn")
           ? (Math.random() - 0.5) * 3
           : e.type === "clipper" ? Math.sin(elapsed * 42 + e.phase) * 1.6 : 0;
@@ -11719,13 +13154,14 @@
           ctx.stroke();
         } else if (e.type === "schedina" || e.type === "oneXtwo" ||
                    e.type === "banconota" || e.type === "gratta" ||
-                   e.type === "grattaBig") {
+                   e.type === "grattaBig" || e.type === "montenegro") {
           /* schedina, 1X2, banconota alata e gratta e vinci
              ondeggiano senza specchiarsi: i testi restano leggibili */
           ctx.translate(0, -h / 2 + 4);
           ctx.rotate(Math.sin(e.phase * 1.15) *
                      (e.type === "schedina" ? 0.32
                       : e.type === "banconota" ? 0.16
+                      : e.type === "montenegro" ? 0.05
                       : e.type === "oneXtwo" ? 0.14 : 0.07));
           ctx.drawImage(sprite, -w / 2, -h / 2, w, h);
           if (e.flash > 0) {
@@ -11826,9 +13262,12 @@
         ctx.restore();
         if (e.type === "marco" || e.type === "vecchia" || e.type === "baker" ||
             e.type === "grattaBig" || e.type === "levriero" ||
-            e.type === "pellicola" || e.type === "camera") {
+            e.type === "pellicola" || e.type === "camera" ||
+            e.type === "montenegro" || e.type === "flaviano") {
           /* nome del boss (e dei mini-boss con nome) sopra la testa */
-          var bossName = e.type === "marco" ? "Marco"
+          var bossName = e.type === "flaviano" ? "Flaviano"
+                       : e.type === "montenegro" ? "Montenegro"
+                       : e.type === "marco" ? "Marco"
                        : e.type === "vecchia" ? "Vecchia Bastarda"
                        : e.type === "grattaBig" ? "Gratta e Vinci"
                        : e.type === "levriero" ? "Romolo"
@@ -12959,6 +14398,39 @@
             ctx.restore();
             return;
           }
+          if (shot.kind === "shotGlass" || shot.kind === "beerBottle") {
+            /* bicchierino di Montenegro e bottiglia di birra di
+               Flaviano: ruotano in volo con la loro ombra */
+            ctx.fillStyle = "rgba(28,44,56,0.28)";
+            ctx.beginPath(); ctx.ellipse(shot.x, shot.y + 28, 13, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.save();
+            ctx.translate(shot.x, shot.y);
+            ctx.rotate(shot.phase + elapsed * 11);
+            if (shot.kind === "shotGlass") {
+              ctx.beginPath();
+              ctx.moveTo(-8, -9); ctx.lineTo(8, -9); ctx.lineTo(6, 10);
+              ctx.lineTo(-6, 10); ctx.closePath();
+              ctx.fillStyle = "rgba(217,228,234,0.75)"; ctx.fill();
+              ctx.beginPath();
+              ctx.moveTo(-6.8, -4.5); ctx.lineTo(6.8, -4.5);
+              ctx.lineTo(5.6, 8.5); ctx.lineTo(-5.6, 8.5); ctx.closePath();
+              ctx.fillStyle = "#a35a1e"; ctx.fill();
+              ctx.fillStyle = "#ffd166"; ctx.fillRect(-6.8, -4.5, 13.6, 2.6);
+              ctx.strokeStyle = "#8d99a4"; ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(-8, -9); ctx.lineTo(8, -9); ctx.lineTo(6, 10);
+              ctx.lineTo(-6, 10); ctx.closePath(); ctx.stroke();
+            } else {
+              rrFill(ctx, -6.5, -4, 13, 21, 3.5, "#7a3b06");
+              rrFill(ctx, -3.2, -16, 6.4, 13, 2.4, "#8a4a1e");
+              ctx.fillStyle = "#c9a227"; ctx.fillRect(-3.6, -18.5, 7.2, 3.4);
+              rrFill(ctx, -5.4, 2.5, 10.8, 9, 1.6, "#f2e3b8");
+              ctx.fillStyle = "#c22e3e"; ctx.fillRect(-5.4, 5.6, 10.8, 2.2);
+              ctx.fillStyle = "rgba(255,176,92,0.75)"; ctx.fillRect(-5, -3, 3, 18.5);
+            }
+            ctx.restore();
+            return;
+          }
           if (shot.kind === "sodaDrop") {
             /* goccia di bibita sputata dal bicchiere */
             ctx.fillStyle = "rgba(28,44,56,0.25)";
@@ -13202,6 +14674,14 @@
 
       /* ============================ Logica ============================ */
       function groundCollides(nx, ny) {
+        if (currentChapter === 8) {
+          /* Gufo: confini della zona, mura del pub (porta a parte),
+             recinzione dell'esterno (varco a est a parte), bancone,
+             tavoli, albero, auto e lampioni solidi */
+          if (nx < GUFO_X + 24 || nx > GUFO_X + GUFO_W - 24 ||
+              ny < GUFO_Y + 26 || ny > GUFO_Y + GUFO_H - 26) return true;
+          return !!cscRectHit(nx, ny, 10);
+        }
         if (currentChapter === 7) {
           /* platea: pareti laterali, schermo in alto (si sta nello
              spazio libero davanti), fondo in basso; blocchi
@@ -13264,6 +14744,13 @@
             }
             return false;
           }
+          if (currentChapter === 8) {
+            if (nx < GUFO_X + 14 || nx > GUFO_X + GUFO_W - 14 ||
+                ny < GUFO_Y + 16 || ny > GUFO_Y + GUFO_H - 16) return true;
+            /* l'interno è al chiuso col tetto: in volo non si entra,
+               sopra esterno, strada e sterrato invece si passa */
+            return nx > 92 && nx < 478 && ny > 372 && ny < 1148;
+          }
           if (currentChapter === 7) {
             if (nx < CIN_X + 28 || nx > CIN_X + CIN_W - 28 ||
                 ny < 330 || ny > CIN_Y + CIN_H - 16) return true;
@@ -13301,7 +14788,8 @@
             if (!groundCollides(nx, ny)) return { x: nx, y: ny };
           }
         }
-        return currentChapter === 7 ? { x: CINEMA_START.x, y: CINEMA_START.y }
+        return currentChapter === 8 ? { x: GUFO_START.x, y: GUFO_START.y }
+             : currentChapter === 7 ? { x: CINEMA_START.x, y: CINEMA_START.y }
              : currentChapter === 6 ? { x: GOLD_START.x, y: GOLD_START.y }
              : currentChapter === 5 ? { x: BAK_START.x, y: BAK_START.y }
              : currentChapter === 4 ? { x: CSC_START.x, y: CSC_START.y }
@@ -13678,6 +15166,8 @@
         }
         /* lo shampoo scorre anche da granchio/pellicano */
         if (shampooTimer > 0) shampooTimer = Math.max(0, shampooTimer - dt);
+        /* Luce del Gufo: scorre anche da granchio/pellicano */
+        updateGufoLight(dt);
         if (stats.regen > 0 && stats.hp > 0) {
           stats.hp = Math.min(stats.maxHp, stats.hp + stats.regen * dt);
         }
@@ -13685,7 +15175,16 @@
         /* Timeline del capitolo: mini-boss, avviso, boss finale */
         if (!miniBossSpawned && gameTime >= MINI_BOSS_AT) {
           miniBossSpawned = true;
-          if (currentChapter === 7) {
+          if (currentChapter === 8) {
+            var montenegroSpots = [{ x: 855, y: 220 }, { x: 855, y: 1400 },
+                                   { x: 1240, y: 700 }, { x: 300, y: 745 }];
+            var montenegroPos = montenegroSpots[0], montenegroBest = -1;
+            montenegroSpots.forEach(function (msp8) {
+              var md8 = Math.hypot(msp8.x - player.x, msp8.y - player.y);
+              if (md8 > montenegroBest) { montenegroBest = md8; montenegroPos = msp8; }
+            });
+            spawnEnemy("montenegro", true, montenegroPos);
+          } else if (currentChapter === 7) {
             var pellicolaSpots = [{ x: CINEMA_CX, y: 375 }, { x: CINEMA_CX, y: 729 },
                                   { x: CINEMA_CX, y: 1099 }, { x: CINEMA_CX, y: 1505 }];
             var pellicolaPos = pellicolaSpots[0], pellicolaBest = -1;
@@ -13789,7 +15288,16 @@
         }
         if (!bossSpawned && !overtime && gameTime >= bossSpawnAt) {
           bossSpawned = true;
-          if (currentChapter === 7) {
+          if (currentChapter === 8) {
+            var flavianoSpots = [{ x: 855, y: 220 }, { x: 855, y: 1400 },
+                                 { x: 1240, y: 700 }, { x: 655, y: 1180 }];
+            var flavianoPos = flavianoSpots[0], flavianoBest = -1;
+            flavianoSpots.forEach(function (fsp8) {
+              var fd8 = Math.hypot(fsp8.x - player.x, fsp8.y - player.y);
+              if (fd8 > flavianoBest) { flavianoBest = fd8; flavianoPos = fsp8; }
+            });
+            spawnEnemy("flaviano", true, flavianoPos, true);
+          } else if (currentChapter === 7) {
             var cameraSpots = [{ x: CINEMA_CX, y: 375 }, { x: CINEMA_CX, y: 729 },
                                { x: CINEMA_CX, y: 1099 }, { x: CINEMA_CX, y: 1505 }];
             var cameraPos = cameraSpots[0], cameraBest = -1;
@@ -13900,6 +15408,17 @@
             for (var bIdx = 0; bIdx < batch && enemies.length < enemyCap; bIdx++) {
               var picked = pickEnemyType();
               var spawned = spawnEnemy(picked, false);
+              if (currentChapter === 8 && picked === "birra" && !spawned.dead &&
+                  Math.random() < (gameTime >= MINI_BOSS_AT ? 0.5 : 0.55) &&
+                  enemies.length < enemyCap) {
+                /* boccali spesso in coppia, dallo stesso ingresso */
+                var pairPos8 = { x: clamp(spawned.x + rnd(-54, 54), GUFO_X + 40, GUFO_X + GUFO_W - 40),
+                                 y: clamp(spawned.y + rnd(-36, 36), GUFO_Y + 40, GUFO_Y + GUFO_H - 40) };
+                if (!cscRectHit(pairPos8.x, pairPos8.y, 16) &&
+                    Math.hypot(pairPos8.x - player.x, pairPos8.y - player.y) >= 300) {
+                  spawnEnemy("birra", false, pairPos8);
+                }
+              }
               if (currentChapter === 3 && picked === "scissors" && !spawned.dead &&
                   Math.random() < (gameTime >= MINI_BOSS_AT ? 0.5 : 0.55) &&
                   enemies.length < enemyCap) {
@@ -13965,6 +15484,14 @@
           waveTimer = WAVE_INTERVAL;
           if (god.qty <= 0) { /* god menu: niente ondate */ }
           else if (!overtime && (gameTime < WAVE_FROM || gameTime >= WAVE_UNTIL)) { /* ondate solo nella fase centrale, e in overtime a piena pressione */ }
+          else if (currentChapter === 8) {
+            /* ondata da strada e parcheggio: 12 nemici, anche col
+               mini-boss vivo, tetto 150 come capitoli 3-5 e 7 */
+            for (var cw8 = 0; cw8 < waveCount(12) && enemies.length < godCap(150); cw8++) {
+              spawnEnemy(cw8 % 3 === 2 ? "drink" : "birra", false, gufoSpawnPos());
+            }
+            beep(196, 0.2, "square", 0.04, 147);
+          }
           else if (currentChapter === 7) {
             /* ondata da corridoi e passaggi: 12 nemici, anche col
                mini-boss vivo, tetto 150 come capitoli 3-5 */
@@ -14196,7 +15723,9 @@
             });
           }
           if (h.life <= 0 ||
-              (currentChapter === 7
+              (currentChapter === 8
+                ? (h.x < GUFO_X - 24 || h.x > GUFO_X + GUFO_W + 24 || h.y < GUFO_Y - 24 || h.y > GUFO_Y + GUFO_H + 24)
+                : currentChapter === 7
                 ? (h.x < CIN_X - 24 || h.x > CIN_X + CIN_W + 24 || h.y < CIN_Y - 24 || h.y > CIN_Y + CIN_H + 24)
                 : currentChapter === 6
                 ? (h.x < GX - 24 || h.x > GX + GW + 24 || h.y < GY - 24 || h.y > GY + GH + 24)
@@ -14220,9 +15749,10 @@
             var hr = en.r + 8;
             if (hdx * hdx + hdy * hdy < hr * hr) {
               h.hitIds[en.id] = true;
-              /* solo il raggio (e la sua bruciatura) si dimezza
-                 nel buio del Cinema; le altre armi restano piene */
-              var rayDmg = h.dmg * cinemaRayDamageMul();
+              /* solo il raggio (e la sua bruciatura, derivata da
+                 rayDmg) scala col buio del Cinema e con la barra
+                 Luce del Gufo; le altre armi restano piene */
+              var rayDmg = h.dmg * cinemaRayDamageMul() * gufoRayDamageMul();
               damageEnemy(en, rayDmg, h.vx / h.speed, h.vy / h.speed);
               if (h.fire && !en.dead) {
                 /* Pelata incendiaria: brucia nel tempo, ricolpire rinnova;
@@ -14518,6 +16048,85 @@
                   }
                 }
                 beep(784, 0.14, "square", 0.035, 1175);
+              }
+            }
+          } else if (e2.boss && e2.type === "flaviano") {
+            /* Flaviano, boss del Gufo: ubriaco fradicio, barcolla
+               verso di te, lancia bottiglie di birra a ventaglio e
+               ogni tanto si butta in avanti con una spallata
+               telegrafata; sotto il 30% va in furia: ventaglio più
+               fitto, lanci e spallate più frequenti */
+            if (!e2.enraged && e2.hp < e2.maxHp * 0.3) {
+              e2.enraged = true;
+              beep(147, 0.4, "sawtooth", 0.08, 294);
+            }
+            var fRage = e2.enraged ? 1.25 : 1;
+            e2.chargeCd -= dt; e2.spitCd -= dt;
+            if (e2.bossState === "windup") {
+              /* prende la rincorsa barcollando sul posto */
+              e2.bossTimer -= dt;
+              spd = e2.speed * 0.3;
+              var fSwayW = Math.sin(elapsed * 13 + e2.phase) * 0.8;
+              var fwx = dirX + -dirY * fSwayW, fwy = dirY + dirX * fSwayW;
+              var fwl = Math.hypot(fwx, fwy) || 1;
+              dirX = fwx / fwl; dirY = fwy / fwl;
+              e2.bob = Math.sin(elapsed * 17 + e2.phase) * 3;
+              if (e2.bossTimer <= 0) {
+                e2.bossState = "charge"; e2.bossTimer = 0.52;
+                beep(262, 0.28, "sawtooth", 0.055, 131);
+              }
+            } else if (e2.bossState === "charge") {
+              e2.bossTimer -= dt;
+              dirX = e2.chargeDx; dirY = e2.chargeDy;
+              spd = 405 * fRage;
+              e2.bob = -Math.abs(Math.sin(elapsed * 16 + e2.phase)) * 6;
+              if (Math.random() < dt * 22) {
+                dust.push({ x: e2.x + rnd(-24, 24), y: e2.y + rnd(-2, 5),
+                            life: 0.45, max: 0.45 });
+              }
+              if (e2.bossTimer <= 0) {
+                e2.bossState = "recover"; e2.bossTimer = 0.5;
+                e2.chargeCd = (e2.enraged ? 3.0 : 4.4) + Math.random() * 1.2;
+                shake = Math.max(shake, 3);
+              }
+            } else if (e2.bossState === "recover") {
+              /* si riprende dalla spallata, bottiglia di nuovo su */
+              e2.bossTimer -= dt;
+              spd = 0;
+              e2.bob = Math.sin(elapsed * 9 + e2.phase) * 2.6;
+              if (e2.bossTimer <= 0) e2.bossState = "chase";
+            } else {
+              e2.phase += dt * 5.2;
+              e2.bob = -Math.abs(Math.sin(e2.phase)) * 4.5;
+              e2.faceAng = Math.atan2(dy, dx);
+              spd = e2.speed * fRage;
+              /* barcollio da ubriaco: deriva laterale continua */
+              var fSway = Math.sin(e2.phase * 0.85) * 0.55;
+              var fsx = dirX + -dirY * fSway, fsy = dirY + dirX * fSway;
+              var fsl = Math.hypot(fsx, fsy) || 1;
+              dirX = fsx / fsl; dirY = fsy / fsl;
+              if (e2.chargeCd <= 0 && dist > 170 && dist < 560 &&
+                  cscLineClear(e2.x, e2.y, player.x, player.y, 4)) {
+                e2.bossState = "windup"; e2.bossTimer = 0.7;
+                e2.chargeDx = dx / dist; e2.chargeDy = dy / dist;
+                beep(330, 0.18, "square", 0.04, 247);
+              } else if (e2.spitCd <= 0 && dist < 640 &&
+                         cscLineClear(e2.x, e2.y, player.x, player.y, 4)) {
+                /* ventaglio di bottiglie di birra */
+                e2.spitCd = e2.enraged ? 2.2 : 3.0;
+                var fFan = e2.enraged ? 7 : 5;
+                for (var ff8 = 0; ff8 < fFan; ff8++) {
+                  var ffAng = Math.atan2(dy, dx) +
+                              (ff8 - (fFan - 1) / 2) * 0.16;
+                  enemyShots.push({
+                    kind: "beerBottle",
+                    x: e2.x + Math.cos(ffAng) * 46,
+                    y: e2.y - 52 + Math.sin(ffAng) * 34,
+                    vx: Math.cos(ffAng) * 262, vy: Math.sin(ffAng) * 262,
+                    r: 12, life: 1.7, phase: Math.random() * 6
+                  });
+                }
+                beep(587, 0.14, "square", 0.035, 880);
               }
             }
           } else if (e2.boss && e2.type === "camera") {
@@ -14961,6 +16570,54 @@
                 beep(523, 0.2, "triangle", 0.05, 784);
               }
             }
+          } else if (e2.elite && e2.type === "montenegro") {
+            /* Montenegro mini-boss: resta a media distanza
+               ondeggiando, spara ventagli di bicchierini shot ed
+               evoca boccali e drink attorno a sé */
+            e2.chargeCd -= dt; e2.summonCd -= dt;
+            e2.phase += dt * 6;
+            e2.bob = -Math.abs(Math.sin(e2.phase)) * 3.5;
+            e2.faceAng = Math.atan2(dy, dx);
+            if (dist > 330) {
+              /* troppo lontano: si avvicina */
+            } else if (dist < 175) {
+              dirX = -dirX; dirY = -dirY;
+              spd *= 0.95;
+            } else {
+              var monStrafeX = -dirY * e2.strafe, monStrafeY = dirX * e2.strafe;
+              dirX = monStrafeX; dirY = monStrafeY;
+              spd *= 0.55;
+            }
+            if (e2.chargeCd <= 0 && dist < 540 &&
+                cscLineClear(e2.x, e2.y, player.x, player.y, 4)) {
+              /* ventaglio di bicchierini shot */
+              e2.chargeCd = 2.8 + Math.random() * 0.9;
+              for (var mf8 = 0; mf8 < 3; mf8++) {
+                var mfAng = Math.atan2(dy, dx) + (mf8 - 1) * 0.18;
+                enemyShots.push({
+                  kind: "shotGlass",
+                  x: e2.x + Math.cos(mfAng) * 44,
+                  y: e2.y - 58 + Math.sin(mfAng) * 36,
+                  vx: Math.cos(mfAng) * 258, vy: Math.sin(mfAng) * 258,
+                  r: 11, life: 1.6, phase: Math.random() * 6
+                });
+              }
+              beep(1175, 0.12, "square", 0.032, 1568);
+            } else if (e2.summonCd <= 0 && enemies.length < 70) {
+              e2.summonCd = 8;
+              var monTypes = ["birra", "drink", "birra"];
+              for (var ms8 = 0; ms8 < 3; ms8++) {
+                var msAng8 = (ms8 / 3) * Math.PI * 2 + Math.random() * 0.6;
+                var msX8 = clamp(e2.x + Math.cos(msAng8) * 112,
+                                 GUFO_X + 44, GUFO_X + GUFO_W - 44);
+                var msY8 = clamp(e2.y + Math.sin(msAng8) * 88,
+                                 GUFO_Y + 44, GUFO_Y + GUFO_H - 44);
+                /* mai evocati addosso al giocatore */
+                if (Math.hypot(msX8 - player.x, msY8 - player.y) < 130) continue;
+                spawnEnemy(monTypes[ms8], false, { x: msX8, y: msY8 });
+              }
+              beep(587, 0.2, "triangle", 0.05, 880);
+            }
           } else if (e2.elite && e2.type === "pellicola") {
             /* Pellicola con bobina mini-boss: rotola a media
                distanza srotolandosi, spara ventagli di fotogrammi,
@@ -15387,6 +17044,124 @@
                 }
                 shake = Math.max(shake, 4);
                 beep(131, 0.35, "sawtooth", 0.07, 98);
+              }
+            }
+          } else if (e2.type === "birra" || e2.type === "drink" ||
+                     e2.type === "redbull" || e2.type === "scimmia" ||
+                     e2.type === "lampada" || e2.type === "hamburger") {
+            /* comuni del Gufo: boccale base che saltella, drink a
+               zigzag, lattina velocissima a scatti telegrafati,
+               scimmietta che salta a balzi, lampada che si accende
+               con zona di calore telegrafata, hamburger muro */
+            if (e2.type === "birra") {
+              e2.phase += dt * 11;
+              e2.bob = -Math.abs(Math.sin(e2.phase)) * 6;
+            } else if (e2.type === "drink") {
+              e2.phase += dt * 13;
+              var drZig = Math.sin(e2.phase * 0.82) * 0.9;
+              var drx = dirX + -dirY * drZig, dry = dirY + dirX * drZig;
+              var drl = Math.hypot(drx, dry) || 1;
+              dirX = drx / drl; dirY = dry / drl;
+              e2.bob = -Math.abs(Math.sin(e2.phase)) * 4;
+              spd *= 1.02 + Math.sin(e2.phase * 0.82 + 1.1) * 0.22;
+            } else if (e2.type === "hamburger") {
+              e2.phase += dt * 6;
+              e2.bob = -Math.abs(Math.sin(e2.phase)) * 2.5;
+            } else if (e2.type === "scimmia") {
+              e2.stateTimer -= dt;
+              if (e2.stateTimer <= 0) {
+                if (e2.state === "jump") {
+                  e2.state = "chase"; e2.stateTimer = 0.5;
+                } else {
+                  e2.state = "jump"; e2.stateTimer = 0.48;
+                }
+              }
+              if (e2.state === "jump") {
+                var hopT = 1 - clamp(e2.stateTimer / 0.48, 0, 1);
+                e2.bob = -Math.sin(hopT * Math.PI) * 27;
+                spd *= 2.05;
+              } else {
+                e2.bob = 0;
+                spd *= 0.55;
+              }
+            } else if (e2.type === "redbull") {
+              e2.chargeCd -= dt;
+              e2.phase += dt * 14;
+              if (e2.state === "windup") {
+                /* si carica vibrando, poi scatta dritta */
+                e2.stateTimer -= dt;
+                spd = 0; dirX = 0; dirY = 0;
+                e2.bob = Math.sin(elapsed * 38 + e2.phase) * 1.8;
+                if (e2.stateTimer <= 0) {
+                  e2.state = "charge"; e2.stateTimer = 0.5;
+                  beep(880, 0.14, "sawtooth", 0.03, 1568);
+                }
+              } else if (e2.state === "charge") {
+                e2.stateTimer -= dt;
+                dirX = e2.chargeDx; dirY = e2.chargeDy;
+                spd = 402;
+                e2.bob = -3;
+                if (Math.random() < dt * 30) {
+                  sparkles.push({ x: e2.x + rnd(-12, 12), y: e2.y - rnd(6, 30),
+                    vx: -dirX * rnd(40, 100), vy: rnd(-24, 6),
+                    life: 0.32, max: 0.32, size: rnd(2, 3.6),
+                    color: Math.random() < 0.5 ? "#57b6e8" : "#e64545" });
+                }
+                if (e2.stateTimer <= 0) {
+                  e2.state = "chase";
+                  e2.chargeCd = 2.2 + Math.random() * 1.1;
+                }
+              } else {
+                e2.bob = -Math.abs(Math.sin(e2.phase)) * 3.5;
+                spd *= 0.74;
+                if (e2.chargeCd <= 0 && dist > 140 && dist < 480 &&
+                    cscLineClear(e2.x, e2.y, player.x, player.y, 4)) {
+                  e2.state = "windup"; e2.stateTimer = 0.45;
+                  e2.chargeDx = dx / dist; e2.chargeDy = dy / dist;
+                  beep(660, 0.12, "square", 0.026, 990);
+                }
+              }
+            } else { /* lampada riscaldante */
+              e2.chargeCd -= dt;
+              e2.phase += dt * 6;
+              if (e2.state === "heatwind") {
+                /* telegrafo: il tubo si scalda, zona già visibile */
+                e2.stateTimer -= dt;
+                spd = 0; dirX = 0; dirY = 0;
+                e2.bob = Math.sin(elapsed * 26 + e2.phase) * 1.4;
+                if (e2.stateTimer <= 0) {
+                  e2.state = "heat"; e2.stateTimer = 2.4;
+                  e2.auraCd = 0.35;
+                  beep(196, 0.3, "sawtooth", 0.04, 392);
+                }
+              } else if (e2.state === "heat") {
+                e2.stateTimer -= dt;
+                spd = 0; dirX = 0; dirY = 0;
+                e2.bob = -2 + Math.sin(elapsed * 18 + e2.phase) * 1.2;
+                if (Math.random() < dt * 26) {
+                  sparkles.push({ x: e2.x + rnd(-52, 52), y: e2.y - rnd(14, 30),
+                    vx: rnd(-12, 12), vy: rnd(-58, -30),
+                    life: 0.5, max: 0.5, size: rnd(2.2, 4),
+                    color: Math.random() < 0.5 ? "#ff7b39" : "#ffd166" });
+                }
+                e2.auraCd -= dt;
+                if (e2.auraCd <= 0) {
+                  e2.auraCd = 0.55;
+                  var heatDx = (player.x - e2.x) / 125;
+                  var heatDy = (player.y - (e2.y + 4)) / 78;
+                  if (heatDx * heatDx + heatDy * heatDy < 1 &&
+                      player.altitude <= 18) hurtPlayer(6);
+                }
+                if (e2.stateTimer <= 0) {
+                  e2.state = "chase";
+                  e2.chargeCd = 4.6 + Math.random() * 1.2;
+                }
+              } else {
+                e2.bob = -Math.abs(Math.sin(e2.phase)) * 2.5;
+                if (e2.chargeCd <= 0 && dist < 300) {
+                  e2.state = "heatwind"; e2.stateTimer = 0.9;
+                  beep(440, 0.16, "square", 0.03, 660);
+                }
               }
             }
           } else if (e2.type === "popcorn" || e2.type === "ticket" ||
@@ -16275,6 +18050,7 @@
               if (e2.type === "remote" || e2.type === "baker" ||
                   e2.type === "grattaBig" || e2.type === "megaphone" ||
                   e2.type === "soda" || e2.type === "pellicola" ||
+                  e2.type === "montenegro" ||
                   e2.type === "camera") spd = Math.max(spd, e2.speed);
             } else if (cscRectHit(e2.x + dirX * (e2.r + 20), e2.y + dirY * (e2.r + 20), 2)) {
               /* ripiego: scivola di lato lungo il muro */
@@ -16352,7 +18128,10 @@
           var hitPlayer = sdx * sdx + sdy * sdy < (shot.r + 11) * (shot.r + 11) &&
                           player.altitude <= 18;
           if (hitPlayer || shot.life <= 0 ||
-              (currentChapter === 7
+              (currentChapter === 8
+                ? (shot.x < GUFO_X - 30 || shot.x > GUFO_X + GUFO_W + 30 ||
+                   shot.y < GUFO_Y - 30 || shot.y > GUFO_Y + GUFO_H + 30)
+                : currentChapter === 7
                 ? (shot.x < CIN_X - 30 || shot.x > CIN_X + CIN_W + 30 ||
                    shot.y < CIN_Y - 30 || shot.y > CIN_Y + CIN_H + 30)
                 : currentChapter === 6
@@ -16385,6 +18164,13 @@
                 playerPushY = shot.vy / ringL * 230;
                 hurtPlayer(8);
               }
+            } else if (shot.kind === "shotGlass" || shot.kind === "beerBottle") {
+              spawnBurst(shot.x, shot.y,
+                         shot.kind === "beerBottle"
+                           ? ["#7a3b06", "#f2e3b8", "#ffffff"]
+                           : ["#a35a1e", "#ffd166", "#d9e4ea"], 9);
+              beep(1568, 0.09, "square", 0.028, 784); /* vetro che si rompe */
+              if (hitPlayer) hurtPlayer(shot.kind === "beerBottle" ? 12 : 10);
             } else if (shot.kind === "sodaDrop") {
               spawnBurst(shot.x, shot.y, ["#7a3b12", "#ffd94d", "#ffffff"], 10);
               spawnSnowZone(shot.x, shot.y + 14, 50, 4.2, "soda");
@@ -16572,6 +18358,16 @@
         var camY = clamp(player.y - vh / 2, 0, Math.max(0, WORLD_H - vh));
         if (vw >= WORLD_W) camX = (WORLD_W - vw) / 2;
         if (vh >= WORLD_H) camY = (WORLD_H - vh) / 2;
+        if (currentChapter === 8) {
+          /* stessa scala degli altri capitoli: camera che segue
+             nella zona del Gufo, giocatore un po' sotto il centro */
+          var boundL8 = GUFO_X - 64, boundR8 = GUFO_X + GUFO_W + 64;
+          var boundT8 = GUFO_Y - 64, boundB8 = GUFO_Y + GUFO_H + 56;
+          camX = vw >= boundR8 - boundL8 ? (boundL8 + boundR8 - vw) / 2
+                 : clamp(player.x - vw / 2, boundL8, boundR8 - vw);
+          camY = vh >= boundB8 - boundT8 ? (boundT8 + boundB8 - vh) / 2
+                 : clamp(player.y - vh * 0.58, boundT8, boundB8 - vh);
+        }
         if (currentChapter === 7) {
           /* camera che segue nella sala verticale del Cinema,
              giocatore un po' sotto il centro: si vede verso lo
@@ -16640,7 +18436,9 @@
              dentro gli stessi confini camera del capitolo */
           var bc = bossDeathCenter(bossDeath.e);
           var bl, br, bt, bb;
-          if (currentChapter === 7) {
+          if (currentChapter === 8) {
+            bl = GUFO_X - 64; br = GUFO_X + GUFO_W + 64; bt = GUFO_Y - 64; bb = GUFO_Y + GUFO_H + 56;
+          } else if (currentChapter === 7) {
             bl = CIN_X - 64; br = CIN_X + CIN_W + 64; bt = CIN_Y - 64; bb = CIN_Y + CIN_H + 56;
           } else if (currentChapter === 6) {
             bl = GX - 64; br = GX + GW + 64; bt = GY - 64; bb = GY + GH + 56;
@@ -16677,6 +18475,11 @@
           dayBg.addColorStop(0, "#7ec8e8"); dayBg.addColorStop(1, "#4f9445");
           ctx.fillStyle = dayBg;
           ctx.fillRect(0, 0, canvas.width, canvas.height);
+        } else if (currentChapter === 8) {
+          var gufoBg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+          gufoBg.addColorStop(0, "#14291a"); gufoBg.addColorStop(1, "#1f4426");
+          ctx.fillStyle = gufoBg;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
         } else if (currentChapter === 7) {
           var cinemaBg = ctx.createLinearGradient(0, 0, 0, canvas.height);
           cinemaBg.addColorStop(0, "#160812"); cinemaBg.addColorStop(1, "#0d0710");
@@ -16712,7 +18515,10 @@
         ctx.setTransform(ds, 0, 0, ds, -camX * ds, -camY * ds);
         ctx.imageSmoothingEnabled = false;
 
-        if (currentChapter === 7) {
+        if (currentChapter === 8) {
+          drawGufo();
+          drawGufoLampPools();
+        } else if (currentChapter === 7) {
           drawCinemaRoom();
         } else if (currentChapter === 6) {
           drawGoldbetRoom();
@@ -16766,7 +18572,14 @@
 
         /* entità ordinate per profondità */
         var entities = [];
-        if (currentChapter === 7) {
+        if (currentChapter === 8) {
+          GUFO_OBSTACLES.forEach(function (ob) {
+            entities.push({ y: ob.y + ob.h, draw: function () { drawGufoObstacle(ob); } });
+          });
+          GUFO_TREES.forEach(function (t) {
+            entities.push({ y: t.y, draw: function () { drawCscTree(t); } });
+          });
+        } else if (currentChapter === 7) {
           CINEMA_OBSTACLES.forEach(function (ob) {
             entities.push({ y: ob.y + ob.h, draw: function () { drawCinemaSeats(ob); } });
           });
@@ -16843,6 +18656,8 @@
         if (currentChapter === 6) drawGoldbetLamps();
         /* buio, luce schermo e fascio proiettore al Cinema */
         if (currentChapter === 7) drawCinemaGlow();
+        /* lucine, lampioni e LED del Gufo sopra lo scenario */
+        if (currentChapter === 8) drawGufoLights();
         /* nevicata leggera sopra lo scenario (solo capitolo 1) */
         ctx.fillStyle = "#ffffff";
         if (currentChapter === 1) snowflakes.forEach(function (f) {
