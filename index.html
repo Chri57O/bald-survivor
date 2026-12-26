@@ -332,6 +332,24 @@
                     rgba(10,18,26,0) 62%, rgba(10,18,26,0.30));
       }
       .chapter-card .chapter-name, .chapter-card .big-btn { position: relative; z-index: 1; }
+      /* Badge spunta verde sui capitoli già completati (dal salvataggio
+         «completed», anche completati in passato): ben visibile
+         in alto a destra, sopra anteprima e nome. Mai su capitoli
+         sbloccati ma non finiti, bloccati o «Coming soon...». */
+      /* Cerchio bianco con sola spunta verde disegnata (SVG),
+         niente emoji: il verde è solo la spunta. */
+      .chapter-done-badge {
+        position: absolute; top: 10px; right: 10px; z-index: 2;
+        width: 42px; height: 42px; border-radius: 50%;
+        display: none; align-items: center; justify-content: center;
+        background: #ffffff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(10,18,26,0.14);
+        pointer-events: none;
+      }
+      .chapter-done-badge svg { width: 27px; height: 27px; display: block; }
+      .chapter-card.completed .chapter-done-badge { display: flex; }
+      .chapter-card.locked .chapter-done-badge,
+      .chapter-card.coming-soon .chapter-done-badge { display: none; }
       .chapter-card:not(.locked) .chapter-name {
         color: #ffffff; margin: 0; padding: 5px 18px 7px; border-radius: 999px;
         background: rgba(10, 18, 26, 0.58);
@@ -1118,41 +1136,49 @@
           <div class="chapter-card" id="chapter-card-1">
             <canvas class="chapter-thumb" id="chapter-thumb-1" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-1">Montagna</div>
+            <div class="chapter-done-badge" id="chapter-done-1" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
             <button id="play-1" class="big-btn" type="button">Gioca</button>
           </div>
           <div class="chapter-card arena" id="chapter-card-2">
             <canvas class="chapter-thumb" id="chapter-thumb-2" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-2">Clash Royale</div>
+            <div class="chapter-done-badge" id="chapter-done-2" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
             <button id="play-2" class="big-btn" type="button">Gioca</button>
           </div>
           <div class="chapter-card barber" id="chapter-card-3">
             <canvas class="chapter-thumb" id="chapter-thumb-3" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-3">Parrucchiere</div>
+            <div class="chapter-done-badge" id="chapter-done-3" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
             <button id="play-3" class="big-btn" type="button">Gioca</button>
           </div>
           <div class="chapter-card csc" id="chapter-card-4">
             <canvas class="chapter-thumb" id="chapter-thumb-4" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-4">CSC</div>
+            <div class="chapter-done-badge" id="chapter-done-4" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
             <button id="play-4" class="big-btn" type="button">Gioca</button>
           </div>
           <div class="chapter-card bakery" id="chapter-card-5">
             <canvas class="chapter-thumb" id="chapter-thumb-5" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-5">Vecchia Bastarda</div>
+            <div class="chapter-done-badge" id="chapter-done-5" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
             <button id="play-5" class="big-btn" type="button">Gioca</button>
           </div>
           <div class="chapter-card goldbet" id="chapter-card-6">
             <canvas class="chapter-thumb" id="chapter-thumb-6" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-6">Goldbet</div>
+            <div class="chapter-done-badge" id="chapter-done-6" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
             <button id="play-6" class="big-btn" type="button">Gioca</button>
           </div>
           <div class="chapter-card cinema" id="chapter-card-7">
             <canvas class="chapter-thumb" id="chapter-thumb-7" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-7">Cinema</div>
+            <div class="chapter-done-badge" id="chapter-done-7" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
             <button id="play-7" class="big-btn" type="button">Gioca</button>
           </div>
           <div class="chapter-card gufo" id="chapter-card-8">
             <canvas class="chapter-thumb" id="chapter-thumb-8" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-8">Gufo</div>
+            <div class="chapter-done-badge" id="chapter-done-8" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
             <button id="play-8" class="big-btn" type="button">Gioca</button>
           </div>
           <div class="chapter-card coming-soon" aria-hidden="true">
@@ -6270,12 +6296,17 @@
           var card = document.getElementById("chapter-card-" + n);
           var nameEl = document.getElementById("chapter-name-" + n);
           var playBtn = document.getElementById("play-" + n);
+          /* Badge spunta solo se il capitolo risulta completato nel
+             salvataggio esistente (vale anche per quelli finiti
+             in passato) e non è bloccato. */
+          var completed = unlocked && !!progress.completed[n - 1];
           card.classList.toggle("locked", !unlocked);
+          card.classList.toggle("completed", completed);
           nameEl.textContent = unlocked ? CHAPTER_NAMES[n - 1] : "?";
           playBtn.disabled = !unlocked;
           playBtn.textContent = unlocked ? "Gioca" : "Bloccato";
           playBtn.setAttribute("aria-label", unlocked
-            ? "Gioca: " + CHAPTER_NAMES[n - 1]
+            ? "Gioca: " + CHAPTER_NAMES[n - 1] + (completed ? ", capitolo completato" : "")
             : "Capitolo bloccato: completa il capitolo precedente");
           /* sfondo con una porzione della mappa vera, solo se
              sbloccato: i bloccati restano «?» senza anteprima */
