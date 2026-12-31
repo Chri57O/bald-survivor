@@ -1127,6 +1127,197 @@
         #press-play { animation: none; }
       }
 
+
+      /* Classifica tra amici: stessa carta crema di Opzioni e
+         Statistiche, sopra la scena animata del menu */
+      #leaderboard { align-items: flex-start; touch-action: pan-y; background: transparent; }
+      #leaderboard [hidden] { display: none !important; }
+      #leaderboard .panel {
+        margin: auto; max-width: 460px; padding: 20px 18px 16px;
+        background: linear-gradient(180deg, rgba(255,248,230,0.97), rgba(255,231,174,0.97));
+        border: 3px solid #8a6238; border-radius: 22px;
+        box-shadow: 0 14px 34px rgba(0,0,0,0.50), inset 0 2px 0 rgba(255,255,255,0.8);
+        color: #2c2410;
+      }
+      #leaderboard-title {
+        font-family: "Press Start 2P", "Courier New", monospace;
+        font-size: clamp(19px, 6vw, 27px); line-height: 1.4; font-weight: 400;
+        color: #2c2410; text-shadow: 0 2px 0 rgba(255,255,255,0.55);
+        outline: none;
+      }
+      #lb-subtitle {
+        margin-top: 6px; font-size: 14px; font-weight: 700;
+        line-height: 1.4; color: #6e4f24;
+      }
+      .lb-label {
+        display: block; margin: 12px 0 5px; text-align: left;
+        font-size: 13px; font-weight: 900; letter-spacing: 0.05em;
+        text-transform: uppercase; color: #6e4f24;
+      }
+      .lb-label span { text-transform: none; letter-spacing: 0; font-weight: 700; }
+      .lb-input {
+        width: 100%; min-height: 48px; padding: 10px 14px;
+        font: inherit; font-size: 16px; font-weight: 800;
+        color: #2c2410; background: #ffffff;
+        border: 3px solid #8a6238; border-radius: 14px;
+        user-select: text; -webkit-user-select: text;
+        touch-action: manipulation;
+      }
+      .lb-input::placeholder { color: #a68b5e; font-weight: 700; }
+      .lb-input:focus {
+        outline: none; border-color: #2e5c1e;
+        box-shadow: 0 0 0 3px rgba(111,191,69,0.45);
+      }
+      .lb-code-input {
+        text-align: center; text-transform: uppercase;
+        font-size: 18px; letter-spacing: 0.08em;
+      }
+      .lb-card {
+        margin-top: 12px; padding: 12px 14px; text-align: left;
+        background: rgba(255,255,255,0.55);
+        border: 2px solid rgba(138,98,56,0.45); border-radius: 18px;
+      }
+      .lb-card h3 { margin: 0 0 4px; font-size: 18px; font-weight: 900; color: #2c2410; }
+      .lb-card p { font-size: 13.5px; font-weight: 700; line-height: 1.4; color: #6e4f24; }
+      .lb-card .lb-label { margin-top: 10px; }
+      .lb-card .big-btn { width: 100%; min-height: 48px; margin-top: 10px; padding: 10px 14px; }
+      .lb-or {
+        display: flex; align-items: center; gap: 12px; margin-top: 12px;
+        font-size: 13px; font-weight: 900; text-transform: uppercase;
+        letter-spacing: 0.08em; color: #6e4f24;
+      }
+      .lb-or::before, .lb-or::after {
+        content: ""; flex: 1; height: 2px; border-radius: 2px;
+        background: rgba(138,98,56,0.40);
+      }
+      .lb-wide { width: 100%; min-height: 48px; margin-top: 12px; padding: 10px 14px; }
+      .lb-small-btn {
+        font: inherit; font-size: 14px; font-weight: 900; cursor: pointer;
+        min-height: 44px; padding: 10px 16px;
+        color: #22303a; background: linear-gradient(180deg,#e8f2f8,#b9c6cc);
+        border: 3px solid #4a5a64; border-radius: 999px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        transition: transform 0.12s ease;
+        -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      }
+      .lb-small-btn:active { transform: scale(0.95); }
+      .lb-small-btn:focus-visible { outline: 3px solid #2e5c1e; outline-offset: 2px; }
+      .lb-small-btn:disabled, #leaderboard .big-btn:disabled { opacity: 0.55; }
+      #lb-group-head {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; margin-top: 14px; text-align: left;
+      }
+      #lb-group-title {
+        font-size: 20px; font-weight: 900; line-height: 1.2; color: #2c2410;
+        overflow-wrap: anywhere;
+      }
+      #lb-code {
+        display: inline-block; margin-top: 7px; padding: 9px 12px;
+        font-family: "Press Start 2P", "Courier New", monospace;
+        font-size: 14px; line-height: 1.4; letter-spacing: 0.02em;
+        color: #ffd94d; background: #17300f;
+        border: 3px solid #2e5c1e; border-radius: 12px;
+        user-select: text; -webkit-user-select: text;
+      }
+      .lb-code-actions { display: flex; flex-direction: column; gap: 8px; flex: none; }
+      #lb-pending {
+        margin-top: 12px; padding: 9px 12px;
+        font-size: 13px; font-weight: 800; line-height: 1.4; color: #6e4f24;
+        background: rgba(255,217,77,0.35);
+        border: 2px solid rgba(179,84,30,0.50); border-radius: 12px;
+      }
+      .lb-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+      .lb-tab {
+        font: inherit; font-size: 15px; font-weight: 900; cursor: pointer;
+        min-height: 48px; padding: 10px 8px;
+        color: #6e4f24; background: rgba(255,255,255,0.60);
+        border: 3px solid rgba(138,98,56,0.55); border-radius: 999px;
+        transition: transform 0.12s ease;
+        -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      }
+      .lb-tab:active { transform: scale(0.96); }
+      .lb-tab:focus-visible { outline: 3px solid #2e5c1e; outline-offset: 2px; }
+      .lb-tab.selected {
+        color: #17300f; background: linear-gradient(180deg, #a5e075, #6fbf45);
+        border-color: #2e5c1e; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      }
+      #lb-status {
+        min-height: 22px; margin-top: 14px;
+        font-size: 14.5px; font-weight: 800; line-height: 1.4; color: #6e4f24;
+      }
+      #lb-status.error, #lb-message.error { color: #b02334; }
+      #lb-list {
+        list-style: none; margin: 6px 0 0; padding: 0;
+        display: flex; flex-direction: column; gap: 8px; text-align: left;
+      }
+      .lb-row {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 12px;
+        background: rgba(255,255,255,0.58);
+        border: 2px solid rgba(138,98,56,0.40); border-radius: 16px;
+      }
+      .lb-row.me {
+        background: rgba(165,224,117,0.45); border-color: #2e5c1e;
+        box-shadow: inset 0 0 0 1px #2e5c1e;
+      }
+      .lb-pos {
+        flex: none; width: 34px; height: 34px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 16px; font-weight: 900; color: #22303a;
+        background: #e8f2f8; border: 2px solid #4a5a64;
+      }
+      .lb-row.rank-1 .lb-pos { background: #ffd94d; border-color: #b3541e; color: #5c3405; }
+      .lb-row.rank-2 .lb-pos { background: #e5e7eb; border-color: #6b7683; }
+      .lb-row.rank-3 .lb-pos { background: #f0c297; border-color: #9a5b2e; color: #5c3405; }
+      .lb-row-main { flex: 1 1 auto; min-width: 0; }
+      .lb-row-name {
+        display: block; font-size: 17px; font-weight: 900; color: #2c2410;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .lb-you {
+        display: inline-block; margin-left: 7px; padding: 2px 8px;
+        font-size: 11px; font-weight: 900; text-transform: uppercase;
+        letter-spacing: 0.05em; color: #ffffff; background: #2e5c1e;
+        border-radius: 999px; vertical-align: 2px;
+      }
+      .lb-row-sub {
+        display: block; margin-top: 2px;
+        font-size: 12.5px; font-weight: 700; line-height: 1.35; color: #6e4f24;
+      }
+      .lb-value {
+        flex: none; font-size: 20px; font-weight: 900; color: #2c2410;
+        font-variant-numeric: tabular-nums;
+      }
+      #lb-refresh { margin-top: 12px; }
+      .lb-settings {
+        margin-top: 18px; padding-top: 4px; text-align: left;
+        border-top: 2px dashed rgba(138,98,56,0.45);
+      }
+      .lb-inline { display: flex; gap: 8px; align-items: stretch; }
+      .lb-inline .lb-input { flex: 1 1 auto; min-width: 0; }
+      .lb-inline .lb-small-btn { flex: none; align-self: center; }
+      .lb-settings-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+      .lb-settings-actions .big-btn { min-height: 52px; padding: 10px 8px; }
+      #lb-leave.armed {
+        background: linear-gradient(180deg, #f3c1c1, #e08a8a);
+        border-color: #8e1f2b; color: #57101a;
+      }
+      #lb-message {
+        min-height: 20px; margin-top: 10px;
+        font-size: 14.5px; font-weight: 800; line-height: 1.4; color: #6e4f24;
+      }
+      #lb-message.ok { color: #2e5c1e; }
+      @media (max-width: 380px) {
+        #leaderboard .panel { padding: 20px 14px 16px; }
+        #lb-code { font-size: 12px; padding: 8px 9px; }
+        .lb-pos { width: 30px; height: 30px; font-size: 14px; }
+        .lb-value { font-size: 18px; }
+        .lb-row-name { font-size: 16px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .lb-small-btn, .lb-tab { transition: none; }
+      }
+
       /* Scritte sui pulsanti in stile pixel: Press Start 2P
          maiuscolo come il titolo. Solo font e dimensioni (il
          pixel è molto largo, ~1em a carattere): colori, sfondi
@@ -1406,6 +1597,7 @@
           <h2 id="main-menu-title">Menu principale</h2>
           <div class="menu-actions">
             <button id="main-chapters" class="big-btn" type="button">Vai ai capitoli</button>
+            <button id="main-leaderboard" class="big-btn secondary" type="button" aria-haspopup="dialog">Classifica</button>
             <button id="main-customize" class="big-btn secondary" type="button" aria-haspopup="dialog">Personalizza pelato</button>
             <button id="main-options" class="big-btn secondary" type="button" aria-haspopup="dialog">Opzioni</button>
           </div>
@@ -1461,6 +1653,80 @@
         <div class="menu-actions">
           <button id="changelog-back" class="big-btn secondary" type="button">Torna alle opzioni</button>
         </div>
+      </div>
+    </div>
+
+    <div id="leaderboard" class="overlay" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
+      <div class="panel">
+        <h2 id="leaderboard-title" tabindex="-1">Classifica</h2>
+        <p id="lb-subtitle">Crea un gruppo o entra con il codice di un amico: a fine partita i punteggi partono da soli.</p>
+
+        <div id="lb-setup">
+          <label class="lb-label" for="lb-nickname">Il tuo nickname</label>
+          <input id="lb-nickname" class="lb-input" type="text" maxlength="16"
+                 autocomplete="nickname" autocapitalize="words" autocorrect="off"
+                 spellcheck="false" placeholder="Es. Pelato98" />
+          <div class="lb-card">
+            <h3>Crea un gruppo</h3>
+            <p>Ti diamo un codice da mandare agli amici: solo chi lo ha vede la classifica.</p>
+            <label class="lb-label" for="lb-group-name">Nome del gruppo <span>(facoltativo)</span></label>
+            <input id="lb-group-name" class="lb-input" type="text" maxlength="24"
+                   autocomplete="off" autocapitalize="words" autocorrect="off"
+                   spellcheck="false" placeholder="Es. Pelati" />
+            <button id="lb-create" class="big-btn" type="button">Crea gruppo</button>
+          </div>
+          <div class="lb-or" aria-hidden="true"><span>oppure</span></div>
+          <div class="lb-card">
+            <h3>Entra in un gruppo</h3>
+            <p>Un amico ti ha mandato un codice? Scrivilo qui.</p>
+            <label class="lb-label" for="lb-code-input">Codice gruppo</label>
+            <input id="lb-code-input" class="lb-input lb-code-input" type="text" maxlength="16"
+                   autocomplete="off" autocapitalize="characters" autocorrect="off"
+                   spellcheck="false" placeholder="Es. PELATI-4821" />
+            <button id="lb-join" class="big-btn" type="button">Entra nel gruppo</button>
+          </div>
+          <button id="lb-setup-cancel" class="big-btn secondary lb-wide" type="button" hidden>Torna alla classifica</button>
+        </div>
+
+        <div id="lb-group" hidden>
+          <div id="lb-group-head">
+            <div>
+              <p id="lb-group-title">Gruppo amici</p>
+              <p id="lb-code">—</p>
+            </div>
+            <div class="lb-code-actions">
+              <button id="lb-copy" class="lb-small-btn" type="button">Copia codice</button>
+              <button id="lb-share" class="lb-small-btn" type="button" hidden>Condividi</button>
+            </div>
+          </div>
+          <p id="lb-pending" hidden></p>
+          <label class="lb-label" for="lb-chapter">Capitolo</label>
+          <select id="lb-chapter" class="lb-input"></select>
+          <div class="lb-tabs" role="tablist" aria-label="Tipo di classifica">
+            <button id="lb-tab-time" class="lb-tab selected" type="button" role="tab" aria-selected="true">Miglior tempo</button>
+            <button id="lb-tab-kos" class="lb-tab" type="button" role="tab" aria-selected="false">Più KO</button>
+          </div>
+          <p id="lb-status" aria-live="polite"></p>
+          <ol id="lb-list"></ol>
+          <button id="lb-retry" class="big-btn secondary lb-wide" type="button" hidden>Riprova</button>
+          <button id="lb-refresh" class="lb-small-btn" type="button">Aggiorna</button>
+          <div class="lb-settings">
+            <label class="lb-label" for="lb-nickname-change">Nickname</label>
+            <div class="lb-inline">
+              <input id="lb-nickname-change" class="lb-input" type="text" maxlength="16"
+                     autocomplete="nickname" autocapitalize="words" autocorrect="off"
+                     spellcheck="false" />
+              <button id="lb-nickname-save" class="lb-small-btn" type="button">Salva</button>
+            </div>
+            <div class="lb-settings-actions">
+              <button id="lb-change-group" class="big-btn secondary" type="button">Cambia gruppo</button>
+              <button id="lb-leave" class="big-btn secondary" type="button">Esci dal gruppo</button>
+            </div>
+          </div>
+        </div>
+
+        <p id="lb-message" aria-live="polite"></p>
+        <button id="lb-back" class="big-btn secondary lb-wide" type="button">Torna al menu principale</button>
       </div>
     </div>
 
@@ -7646,7 +7912,7 @@
       var fireTimer = 0.3;            /* primo raggio quasi subito */
 
       /* ============================ Stato di partita ============================ */
-      var gameState = "title";        /* title | mainmenu | customize | menu | options | changelog | playing | paused | levelup | bossdown | hangarseq | gameover | victory */
+      var gameState = "title";        /* title | mainmenu | leaderboard | customize | menu | options | changelog | playing | paused | levelup | bossdown | hangarseq | gameover | victory */
       var currentChapter = 1;         /* 1 montagna | 2 arena | 3 barberia | 4 CSC | 5 fornaio | 6 Goldbet | 7 Cinema | 8 Gufo | 9 Aeroporto | 10 Bowling (anteprima) */
       var playerPushX = 0, playerPushY = 0; /* spinta del getto del phon */
       var gameTime = 0, kills = 0;
@@ -7778,7 +8044,7 @@
         if (currentChapter !== 7 || gameState === "title" ||
             gameState === "mainmenu" || gameState === "customize" ||
             gameState === "menu" || gameState === "options" ||
-            gameState === "changelog" ||
+            gameState === "changelog" || gameState === "leaderboard" ||
             gameState === "gameover" || gameState === "victory") return 1;
         var phase = cinemaDarkPhase();
         if (phase < 0) return 1;
@@ -8538,6 +8804,619 @@
         document.getElementById("chapter-stats").classList.remove("show");
         restartGame(chapterStatsChapter);
       });
+      /* ===== Classifica tra amici con codice gruppo =====
+         Un piccolo server raccoglie i punteggi del gruppo: chi ha
+         il codice vede la classifica, gli altri no. playerId,
+         nickname e gruppo sono salvati sul telefono; a fine
+         partita (vittoria o sconfitta) il punteggio parte da
+         solo, senza pulsanti. Se non c'è connessione resta in
+         coda sul telefono e riparte alla riapertura del gioco,
+         della classifica o al ritorno online, una volta sola:
+         ogni partita in coda ha un id locale e viene tolta
+         appena il server conferma. Le partite con impostazioni
+         God diverse dagli originali non vengono mai inviate.
+         Se il server è giù il gioco non si blocca mai. */
+      var LB_API = "https://bald-survivor-classifica.c-prai98.workers.dev";
+      var LB_PLAYER_KEY = "gioco-pixel-lb-player";
+      var LB_QUEUE_KEY = "gioco-pixel-lb-queue";
+      var lbPlayer = { playerId: "", nickname: "", code: "", groupName: "", pendingJoin: false };
+      var lbQueue = [];
+      var lbChapter = 1;
+      var lbMetric = "time";       /* time | kos */
+      var lbSetupOpen = false;     /* form crea/entra anche se già in un gruppo */
+      var lbBusy = false;          /* crea/entra in corso */
+      var lbFlushing = false;      /* invio coda in corso */
+      var lbLoadSeq = 0;           /* scarta risposte vecchie della lista */
+      var lbRunRecorded = false;   /* punteggio di questa partita già preso */
+      var lbRunEligible = true;    /* God originale a inizio partita */
+      var lbLeaveArmed = false, lbLeaveTimer = null;
+
+      function lbEl(id) { return document.getElementById(id); }
+      function lbRandomId() {
+        try {
+          if (window.crypto && typeof crypto.randomUUID === "function") {
+            return crypto.randomUUID();
+          }
+          if (window.crypto && crypto.getRandomValues) {
+            var bytes = new Uint8Array(16);
+            crypto.getRandomValues(bytes);
+            return Array.prototype.map.call(bytes, function (b) {
+              return ("0" + b.toString(16)).slice(-2);
+            }).join("");
+          }
+        } catch (err) {}
+        return "p" + Date.now().toString(36) +
+               Math.random().toString(36).slice(2, 12);
+      }
+      function lbCleanNickname(value) {
+        return String(value || "").replace(/\s+/g, " ").trim().slice(0, 16);
+      }
+      function lbCleanCode(value) {
+        return String(value || "").replace(/\s+/g, "").trim().toUpperCase().slice(0, 16);
+      }
+      function lbSavePlayer() {
+        try { localStorage.setItem(LB_PLAYER_KEY, JSON.stringify(lbPlayer)); } catch (err) {}
+      }
+      function lbSaveQueue() {
+        try { localStorage.setItem(LB_QUEUE_KEY, JSON.stringify(lbQueue)); } catch (err) {}
+      }
+      try {
+        var savedLbPlayer = JSON.parse(localStorage.getItem(LB_PLAYER_KEY) || "null");
+        if (savedLbPlayer && typeof savedLbPlayer === "object") {
+          if (typeof savedLbPlayer.playerId === "string") lbPlayer.playerId = savedLbPlayer.playerId;
+          if (typeof savedLbPlayer.nickname === "string") lbPlayer.nickname = lbCleanNickname(savedLbPlayer.nickname);
+          if (typeof savedLbPlayer.code === "string") lbPlayer.code = lbCleanCode(savedLbPlayer.code);
+          if (typeof savedLbPlayer.groupName === "string") lbPlayer.groupName = savedLbPlayer.groupName.slice(0, 40);
+          lbPlayer.pendingJoin = !!savedLbPlayer.pendingJoin && !!lbPlayer.code;
+        }
+      } catch (err) {}
+      if (!lbPlayer.playerId) {
+        lbPlayer.playerId = lbRandomId();
+        lbSavePlayer();
+      }
+      try {
+        var savedLbQueue = JSON.parse(localStorage.getItem(LB_QUEUE_KEY) || "null");
+        if (Array.isArray(savedLbQueue)) {
+          lbQueue = savedLbQueue.filter(function (entry) {
+            return entry && typeof entry === "object" &&
+                   typeof entry.id === "string" && entry.id &&
+                   typeof entry.code === "string" && entry.code &&
+                   typeof entry.chapter === "number";
+          }).slice(-50);
+        }
+      } catch (err) {}
+
+      /* Chiamate al server con timeout: mai attese infinite sul
+         telefono e messaggi chiari se qualcosa va storto */
+      function lbFetch(path, options) {
+        options = options || {};
+        var controller = null, timer = null;
+        if (window.AbortController) {
+          controller = new AbortController();
+          timer = setTimeout(function () { controller.abort(); }, 9000);
+        }
+        var init = { method: "GET", headers: {} };
+        if (controller) init.signal = controller.signal;
+        if (options.body) {
+          init.method = "POST";
+          init.headers["Content-Type"] = "application/json";
+          init.body = JSON.stringify(options.body);
+        }
+        return fetch(LB_API + path, init).then(function (res) {
+          if (timer) clearTimeout(timer);
+          return res.text().then(function (text) {
+            var data = null;
+            try { data = text ? JSON.parse(text) : null; } catch (err) {}
+            if (!res.ok || !data || data.ok === false) {
+              var msg = data && (data.error || data.message);
+              var failure = new Error(typeof msg === "string" && msg
+                ? msg
+                : "Il server della classifica non risponde (errore " + res.status + ").");
+              failure.status = res.status;
+              failure.hasServerMessage = typeof msg === "string" && !!msg;
+              throw failure;
+            }
+            return data;
+          });
+        }, function (err) {
+          if (timer) clearTimeout(timer);
+          if (err && err.name === "AbortError") {
+            throw new Error("Il server ci mette troppo a rispondere. Riprova tra poco.");
+          }
+          throw new Error("Niente connessione al server della classifica. Controlla internet e riprova.");
+        });
+      }
+      function lbJoinRequest() {
+        return lbFetch("/join", { body: {
+          code: lbPlayer.code,
+          playerId: lbPlayer.playerId,
+          nickname: lbPlayer.nickname
+        } });
+      }
+      /* Se nickname o iscrizione non sono ancora arrivati al
+         server (creazione gruppo o cambio nickname offline),
+         si riprova in silenzio quando si può */
+      function lbSyncMembership() {
+        if (!lbPlayer.pendingJoin || !lbPlayer.code || !lbPlayer.nickname) return;
+        lbJoinRequest().then(function () {
+          lbPlayer.pendingJoin = false;
+          lbSavePlayer();
+          if (gameState === "leaderboard" && !lbSetupOpen) lbLoad();
+        }, function () { /* resta in attesa, si riprova più avanti */ });
+      }
+
+      function lbSetMessage(text, kind) {
+        var el = lbEl("lb-message");
+        el.textContent = text || "";
+        el.className = kind || "";
+        el.id = "lb-message";
+      }
+      function lbRenderPending() {
+        var el = lbEl("lb-pending");
+        if (!el) return;
+        if (!lbQueue.length) { el.hidden = true; el.textContent = ""; return; }
+        el.hidden = false;
+        el.textContent = lbQueue.length === 1
+          ? "1 punteggio in attesa di invio: partirà appena torna la connessione."
+          : lbQueue.length + " punteggi in attesa di invio: partiranno appena torna la connessione.";
+      }
+      function lbRenderChapterOptions() {
+        var select = lbEl("lb-chapter");
+        if (lbChapter > progress.unlocked) lbChapter = progress.unlocked;
+        if (lbChapter < 1) lbChapter = 1;
+        select.innerHTML = "";
+        for (var n = 1; n <= CHAPTER_NAMES.length; n++) {
+          var option = document.createElement("option");
+          var unlocked = chapterUnlocked(n);
+          option.value = String(n);
+          /* Capitoli bloccati: solo «?», come nel menu capitoli */
+          option.textContent = unlocked
+            ? n + ". " + CHAPTER_NAMES[n - 1]
+            : n + ". ? (bloccato)";
+          option.disabled = !unlocked;
+          select.appendChild(option);
+        }
+        select.value = String(lbChapter);
+      }
+      function lbRender() {
+        var inGroup = !!lbPlayer.code;
+        var showSetup = !inGroup || lbSetupOpen;
+        lbEl("lb-setup").hidden = !showSetup;
+        lbEl("lb-group").hidden = showSetup;
+        lbEl("lb-setup-cancel").hidden = !inGroup;
+        lbEl("lb-subtitle").textContent = showSetup
+          ? "Crea un gruppo o entra con il codice di un amico: a fine partita i punteggi partono da soli."
+          : "I punteggi si aggiornano da soli a fine partita.";
+        if (showSetup) {
+          if (document.activeElement !== lbEl("lb-nickname")) {
+            lbEl("lb-nickname").value = lbPlayer.nickname;
+          }
+        } else {
+          lbEl("lb-group-title").textContent = lbPlayer.groupName || "Gruppo amici";
+          lbEl("lb-code").textContent = lbPlayer.code;
+          lbEl("lb-share").hidden = !(navigator.share);
+          if (document.activeElement !== lbEl("lb-nickname-change")) {
+            lbEl("lb-nickname-change").value = lbPlayer.nickname;
+          }
+          lbRenderChapterOptions();
+          lbRenderPending();
+        }
+      }
+      function lbRenderRows(rows) {
+        var list = lbEl("lb-list");
+        var status = lbEl("lb-status");
+        list.innerHTML = "";
+        status.className = "";
+        lbEl("lb-retry").hidden = true;
+        if (!rows.length) {
+          status.textContent = lbMetric === "time"
+            ? "Ancora nessun punteggio qui. Completa il capitolo e sarai il primo!"
+            : "Ancora nessun punteggio qui. Gioca una partita e sarai il primo!";
+          return;
+        }
+        status.textContent = "";
+        rows.slice(0, 50).forEach(function (row, index) {
+          if (!row || typeof row !== "object") return;
+          var li = document.createElement("li");
+          var mine = row.playerId && row.playerId === lbPlayer.playerId;
+          li.className = "lb-row" + (mine ? " me" : "") +
+                         (index < 3 ? " rank-" + (index + 1) : "");
+          var pos = document.createElement("span");
+          pos.className = "lb-pos";
+          pos.textContent = String(index + 1);
+          var main = document.createElement("span");
+          main.className = "lb-row-main";
+          var name = document.createElement("span");
+          name.className = "lb-row-name";
+          name.textContent = lbCleanNickname(row.nickname) || "Senza nome";
+          if (mine) {
+            var you = document.createElement("span");
+            you.className = "lb-you";
+            you.textContent = "Tu";
+            name.appendChild(you);
+          }
+          var parts = [];
+          var completions = cleanStatCount(row.completions);
+          var games = cleanStatCount(row.games);
+          if (completions > 0) {
+            parts.push(completions === 1 ? "1 completamento" : completions + " completamenti");
+          }
+          if (games > 0) {
+            parts.push(games === 1 ? "1 partita" : games + " partite");
+          }
+          if (lbMetric === "time" && !(Number(row.bestTime) > 0) &&
+              Number(row.bestSurvival) > 0) {
+            parts.push("Miglior sopravvivenza " + formatTime(Number(row.bestSurvival)));
+          }
+          var sub = document.createElement("span");
+          sub.className = "lb-row-sub";
+          sub.textContent = parts.join(" · ");
+          main.appendChild(name);
+          if (parts.length) main.appendChild(sub);
+          var value = document.createElement("b");
+          value.className = "lb-value";
+          value.textContent = lbMetric === "time"
+            ? (Number(row.bestTime) > 0 ? formatTime(Number(row.bestTime)) : "—")
+            : cleanStatCount(row.bestKos) + " KO";
+          li.appendChild(pos);
+          li.appendChild(main);
+          li.appendChild(value);
+          list.appendChild(li);
+        });
+      }
+      function lbLoad() {
+        if (!lbPlayer.code || lbSetupOpen) return;
+        var seq = ++lbLoadSeq;
+        var status = lbEl("lb-status");
+        status.className = "";
+        status.textContent = "Caricamento classifica…";
+        lbEl("lb-list").innerHTML = "";
+        lbEl("lb-retry").hidden = true;
+        lbFetch("/leaderboard?code=" + encodeURIComponent(lbPlayer.code) +
+                "&chapter=" + lbChapter + "&metric=" + lbMetric)
+          .then(function (data) {
+            if (seq !== lbLoadSeq) return;
+            if (typeof data.name === "string" && data.name) {
+              lbPlayer.groupName = data.name.slice(0, 40);
+              lbSavePlayer();
+              lbEl("lb-group-title").textContent = lbPlayer.groupName;
+            }
+            lbRenderRows(Array.isArray(data.rows) ? data.rows : []);
+          })
+          .catch(function (err) {
+            if (seq !== lbLoadSeq) return;
+            lbEl("lb-list").innerHTML = "";
+            status.className = "error";
+            status.textContent = err.message;
+            lbEl("lb-retry").hidden = false;
+          });
+      }
+      function lbSetMetric(metric) {
+        lbMetric = metric;
+        var timeTab = lbEl("lb-tab-time"), kosTab = lbEl("lb-tab-kos");
+        timeTab.classList.toggle("selected", metric === "time");
+        kosTab.classList.toggle("selected", metric === "kos");
+        timeTab.setAttribute("aria-selected", metric === "time" ? "true" : "false");
+        kosTab.setAttribute("aria-selected", metric === "kos" ? "true" : "false");
+        lbLoad();
+      }
+
+      /* Invio punteggi in coda, uno alla volta: tolto dalla coda
+         solo quando il server conferma, così la stessa partita
+         non parte due volte. Un punteggio rifiutato come non
+         valido (400/422) viene scartato per non bloccare gli
+         altri; per gli altri errori resta in attesa. */
+      function lbFlushQueue() {
+        if (lbFlushing || !lbQueue.length) return;
+        lbFlushing = true;
+        var entry = lbQueue[0];
+        lbFetch("/score", { body: {
+          code: entry.code,
+          playerId: entry.playerId,
+          nickname: entry.nickname,
+          chapter: entry.chapter,
+          completed: !!entry.completed,
+          time: entry.time,
+          kos: entry.kos,
+          level: entry.level
+        } }).then(function () {
+          lbQueue = lbQueue.filter(function (queued) { return queued.id !== entry.id; });
+          lbSaveQueue();
+          lbRenderPending();
+          lbFlushing = false;
+          if (lbQueue.length) lbFlushQueue();
+          else if (gameState === "leaderboard" && !lbSetupOpen) lbLoad();
+        }, function (err) {
+          lbFlushing = false;
+          if (err && (err.status === 400 || err.status === 422)) {
+            lbQueue = lbQueue.filter(function (queued) { return queued.id !== entry.id; });
+            lbSaveQueue();
+            lbRenderPending();
+            if (lbQueue.length) lbFlushQueue();
+          }
+        });
+      }
+      function lbGodIsDefault() {
+        return god.mini === GOD_DEFAULTS.mini &&
+               god.boss === GOD_DEFAULTS.boss &&
+               god.qty === GOD_DEFAULTS.qty &&
+               god.dmg === GOD_DEFAULTS.dmg;
+      }
+      function lbRecordRunStart() {
+        lbRunRecorded = false;
+        lbRunEligible = lbGodIsDefault();
+      }
+      function lbRecordResult(won) {
+        if (lbRunRecorded) return;
+        lbRunRecorded = true;
+        if (!lbPlayer.code || !lbPlayer.nickname) return;
+        /* Partite God con impostazioni diverse dagli originali:
+           mai in classifica, né ora né in coda */
+        if (!lbRunEligible || !lbGodIsDefault()) return;
+        var entry = {
+          id: lbRandomId(),
+          code: lbPlayer.code,
+          playerId: lbPlayer.playerId,
+          nickname: lbPlayer.nickname,
+          chapter: currentChapter,
+          completed: !!won,
+          time: Math.round(gameTime * 10) / 10,
+          kos: kills,
+          level: level
+        };
+        var alreadyQueued = lbQueue.some(function (queued) {
+          return queued.id === entry.id;
+        });
+        if (!alreadyQueued) lbQueue.push(entry);
+        if (lbQueue.length > 50) lbQueue = lbQueue.slice(-50);
+        lbSaveQueue();
+        lbRenderPending();
+        lbFlushQueue();
+      }
+
+      function showLeaderboard() {
+        resetStick();
+        gameState = "leaderboard";
+        lbSetupOpen = false;
+        document.getElementById("main-menu").classList.remove("show");
+        showMenuScene(); /* lo sfondo col pelato resta anche in classifica */
+        lbSetMessage("");
+        lbRender();
+        var overlay = lbEl("leaderboard");
+        overlay.classList.add("show");
+        overlay.scrollTop = 0;
+        lbEl("leaderboard-title").focus({ preventScroll: true });
+        /* Aggiornamento automatico all'apertura, più ritento di
+           iscrizione e punteggi rimasti in coda */
+        lbSyncMembership();
+        lbFlushQueue();
+        lbLoad();
+      }
+      function closeLeaderboard() {
+        lbEl("leaderboard").classList.remove("show");
+        showMainMenu("main-leaderboard");
+      }
+      function lbRequireNickname() {
+        var nickname = lbCleanNickname(lbEl("lb-nickname").value);
+        if (nickname.length < 2) {
+          lbSetMessage("Scegli un nickname di almeno 2 caratteri.", "error");
+          lbEl("lb-nickname").focus();
+          return "";
+        }
+        return nickname;
+      }
+      function lbSetBusy(busy) {
+        lbBusy = busy;
+        lbEl("lb-create").disabled = busy;
+        lbEl("lb-join").disabled = busy;
+      }
+      function lbEnterGroup(message) {
+        lbSetupOpen = false;
+        lbRender();
+        lbSetMessage(message, "ok");
+        lbFlushQueue();
+        lbLoad();
+      }
+      function lbCreateGroup() {
+        if (lbBusy) return;
+        var nickname = lbRequireNickname();
+        if (!nickname) return;
+        var groupName = String(lbEl("lb-group-name").value || "")
+          .replace(/\s+/g, " ").trim().slice(0, 24) || ("Gruppo di " + nickname);
+        lbSetBusy(true);
+        lbSetMessage("Creo il gruppo…");
+        lbFetch("/group", { body: { name: groupName } }).then(function (data) {
+          var code = lbCleanCode(data.code);
+          if (!code) throw new Error("Il server non ha dato un codice. Riprova.");
+          lbPlayer.nickname = nickname;
+          lbPlayer.code = code;
+          lbPlayer.groupName = typeof data.name === "string" && data.name
+            ? data.name.slice(0, 40) : groupName;
+          lbPlayer.pendingJoin = true;
+          lbSavePlayer();
+          /* Il creatore entra subito nel suo gruppo; se questa
+             chiamata fallisce si riprova in automatico */
+          return lbJoinRequest().then(function () {
+            lbPlayer.pendingJoin = false;
+            lbSavePlayer();
+          }, function () {});
+        }).then(function () {
+          lbEnterGroup("Gruppo creato! Manda il codice " + lbPlayer.code + " agli amici.");
+        }).catch(function (err) {
+          lbSetMessage(err.message, "error");
+        }).then(function () { lbSetBusy(false); });
+      }
+      function lbJoinGroup() {
+        if (lbBusy) return;
+        var nickname = lbRequireNickname();
+        if (!nickname) return;
+        var code = lbCleanCode(lbEl("lb-code-input").value);
+        if (code.length < 4) {
+          lbSetMessage("Inserisci il codice del gruppo, es. PELATI-4821.", "error");
+          lbEl("lb-code-input").focus();
+          return;
+        }
+        lbSetBusy(true);
+        lbSetMessage("Entro nel gruppo…");
+        lbFetch("/join", { body: {
+          code: code,
+          playerId: lbPlayer.playerId,
+          nickname: nickname
+        } }).then(function (data) {
+          lbPlayer.nickname = nickname;
+          lbPlayer.code = code;
+          lbPlayer.groupName = typeof data.name === "string"
+            ? data.name.slice(0, 40) : "";
+          lbPlayer.pendingJoin = false;
+          lbSavePlayer();
+          lbEnterGroup("Sei nel gruppo! A fine partita i tuoi punteggi partono da soli.");
+        }).catch(function (err) {
+          lbSetMessage(err.status === 404 && err.hasServerMessage
+            ? "Codice non trovato: controlla di averlo scritto bene."
+            : err.message, "error");
+        }).then(function () { lbSetBusy(false); });
+      }
+      function lbSaveNickname() {
+        var nickname = lbCleanNickname(lbEl("lb-nickname-change").value);
+        if (nickname.length < 2) {
+          lbSetMessage("Scegli un nickname di almeno 2 caratteri.", "error");
+          lbEl("lb-nickname-change").focus();
+          return;
+        }
+        if (nickname === lbPlayer.nickname && !lbPlayer.pendingJoin) {
+          lbSetMessage("Nickname già salvato.", "ok");
+          return;
+        }
+        lbPlayer.nickname = nickname;
+        lbPlayer.pendingJoin = true;
+        lbSavePlayer();
+        lbSetMessage("Salvo il nickname…");
+        lbJoinRequest().then(function () {
+          lbPlayer.pendingJoin = false;
+          lbSavePlayer();
+          lbSetMessage("Nickname aggiornato: " + nickname, "ok");
+          lbLoad();
+        }, function (err) {
+          if (err && err.status) {
+            lbSetMessage(err.message, "error");
+          } else {
+            lbSetMessage("Nickname salvato sul telefono: si aggiornerà online appena torna la connessione.", "ok");
+          }
+        });
+      }
+      function lbLeaveGroup() {
+        var btn = lbEl("lb-leave");
+        if (!lbLeaveArmed) {
+          lbLeaveArmed = true;
+          btn.classList.add("armed");
+          btn.textContent = "Confermi? Esci";
+          lbLeaveTimer = setTimeout(function () {
+            lbLeaveArmed = false;
+            btn.classList.remove("armed");
+            btn.textContent = "Esci dal gruppo";
+          }, 3500);
+          return;
+        }
+        clearTimeout(lbLeaveTimer);
+        lbLeaveArmed = false;
+        btn.classList.remove("armed");
+        btn.textContent = "Esci dal gruppo";
+        var oldCode = lbPlayer.code;
+        lbPlayer.code = "";
+        lbPlayer.groupName = "";
+        lbPlayer.pendingJoin = false;
+        lbSavePlayer();
+        /* I punteggi non ancora inviati a quel gruppo non partono più */
+        lbQueue = lbQueue.filter(function (queued) { return queued.code !== oldCode; });
+        lbSaveQueue();
+        lbSetupOpen = false;
+        lbRender();
+        lbSetMessage("Sei uscito dal gruppo. I punteggi già inviati restano nella sua classifica.", "ok");
+      }
+      function lbCopyCode() {
+        var code = lbPlayer.code;
+        var done = function () { lbSetMessage("Codice copiato: " + code, "ok"); };
+        var failed = function () {
+          lbSetMessage("Copia non riuscita: il codice è " + code, "error");
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(done, failed);
+          return;
+        }
+        try {
+          var area = document.createElement("textarea");
+          area.value = code;
+          area.setAttribute("readonly", "");
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          var copied = document.execCommand("copy");
+          document.body.removeChild(area);
+          if (copied) done(); else failed();
+        } catch (err) { failed(); }
+      }
+      function lbShareCode() {
+        if (!navigator.share) return;
+        navigator.share({
+          title: "Bald Survivor!",
+          text: "Entra nel mio gruppo di Bald Survivor! Codice: " + lbPlayer.code
+        }).catch(function () { /* condivisione annullata */ });
+      }
+
+      lbEl("main-leaderboard").addEventListener("click", showLeaderboard);
+      lbEl("lb-back").addEventListener("click", closeLeaderboard);
+      lbEl("lb-create").addEventListener("click", lbCreateGroup);
+      lbEl("lb-join").addEventListener("click", lbJoinGroup);
+      lbEl("lb-setup-cancel").addEventListener("click", function () {
+        lbSetupOpen = false;
+        lbSetMessage("");
+        lbRender();
+        lbLoad();
+      });
+      lbEl("lb-copy").addEventListener("click", lbCopyCode);
+      lbEl("lb-share").addEventListener("click", lbShareCode);
+      lbEl("lb-chapter").addEventListener("change", function () {
+        lbChapter = Number(this.value) || 1;
+        lbLoad();
+      });
+      lbEl("lb-tab-time").addEventListener("click", function () { lbSetMetric("time"); });
+      lbEl("lb-tab-kos").addEventListener("click", function () { lbSetMetric("kos"); });
+      lbEl("lb-retry").addEventListener("click", lbLoad);
+      lbEl("lb-refresh").addEventListener("click", function () {
+        lbSyncMembership();
+        lbFlushQueue();
+        lbLoad();
+      });
+      lbEl("lb-nickname-save").addEventListener("click", lbSaveNickname);
+      lbEl("lb-change-group").addEventListener("click", function () {
+        lbSetupOpen = true;
+        lbEl("lb-code-input").value = "";
+        lbSetMessage("");
+        lbRender();
+        lbEl("leaderboard-title").focus({ preventScroll: true });
+        lbEl("leaderboard").scrollTop = 0;
+      });
+      lbEl("lb-leave").addEventListener("click", lbLeaveGroup);
+      lbEl("lb-code-input").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") lbJoinGroup();
+      });
+      lbEl("lb-group-name").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") lbCreateGroup();
+      });
+      lbEl("lb-nickname-change").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") lbSaveNickname();
+      });
+      window.addEventListener("online", function () {
+        lbSyncMembership();
+        lbFlushQueue();
+        if (gameState === "leaderboard" && !lbSetupOpen) lbLoad();
+      });
+      /* Apertura del gioco: ritenta iscrizione e coda rimaste
+         in attesa, senza bloccare niente se il server è giù */
+      lbSyncMembership();
+      lbFlushQueue();
+
       /* Porzione di mappa mostrata nella card di ogni capitolo */
       var THUMB_VIEWS = {
         1: { x: 300, y: 300, w: 660, h: 300, bg: "#567f50" },
@@ -8899,6 +9778,21 @@
       /* Input: tastiera */
       var keys = {};
       window.addEventListener("keydown", function (e) {
+        /* Nei campi di testo (nickname, codice gruppo, password)
+           i tasti scrivono e basta: niente scorciatoie di gioco,
+           spazio e frecce compresi */
+        var targetTag = e.target && e.target.tagName;
+        if (targetTag === "INPUT" || targetTag === "SELECT" ||
+            targetTag === "TEXTAREA") {
+          if (e.key === "Escape" && gameState === "leaderboard") {
+            closeLeaderboard();
+          }
+          return;
+        }
+        if (e.key === "Escape" && !e.repeat && gameState === "leaderboard") {
+          closeLeaderboard();
+          return;
+        }
         keys[e.key.toLowerCase()] = true;
         if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(e.key.toLowerCase()) >= 0) e.preventDefault();
         if (e.key === "Escape" && !e.repeat &&
@@ -10393,6 +11287,7 @@
         hideMenuScene();
         gameState = "gameover";
         recordChapterResult(false);
+        lbRecordResult(false); /* punteggio in classifica, se in un gruppo */
         spawnBurst(player.x, player.y - 18, ["#ffd94d", "#ffffff", "#e4572e"], 36);
         document.getElementById("go-time").textContent = formatTime(gameTime);
         document.getElementById("go-level").textContent = level;
@@ -10409,6 +11304,7 @@
         hideMenuScene();
         gameState = "victory";
         recordChapterResult(true);
+        lbRecordResult(true); /* punteggio in classifica, se in un gruppo */
         enemyShots = []; snowZones = []; strikes = []; registers = []; pelicanDrops = [];
         var winBurst = bossDeath ? bossDeathCenter(bossDeath.e) : { x: player.x, y: player.y - 30 };
         spawnBurst(winBurst.x, winBurst.y, ["#ffd94d", "#ffffff", "#e8c85a", "#7ee787"], 60);
@@ -10676,6 +11572,7 @@
         gameState = "menu";
         refreshChapterMenu();
         document.getElementById("chapter-stats").classList.remove("show");
+        document.getElementById("leaderboard").classList.remove("show");
         document.getElementById("menu").classList.add("show");
         document.getElementById("main-menu").classList.remove("show");
         showMenuScene(); /* lo sfondo col pelato resta anche nei capitoli */
@@ -10704,7 +11601,7 @@
         resetAirportMiniBoss();
         gameState = "mainmenu";
         document.getElementById("chapter-stats").classList.remove("show");
-        ["menu", "customize", "options", "changelog", "gameover", "victory"].forEach(function (id) {
+        ["menu", "customize", "options", "changelog", "leaderboard", "gameover", "victory"].forEach(function (id) {
           document.getElementById(id).classList.remove("show");
         });
         levelupEl.classList.remove("show");
@@ -10719,6 +11616,7 @@
         gameState = "options";
         document.getElementById("main-menu").classList.remove("show");
         showMenuScene(); /* lo sfondo col pelato resta anche nelle opzioni */
+        document.getElementById("leaderboard").classList.remove("show");
         document.getElementById("changelog").classList.remove("show");
         updateSoundBtn();
         document.getElementById("options").classList.add("show");
@@ -10746,6 +11644,7 @@
           currentChapter = chapter;
         }
         recordChapterStart(currentChapter);
+        lbRecordRunStart(); /* segna se la partita conta per la classifica (God) */
         document.getElementById("chapter-stats").classList.remove("show");
         enterFullscreen(); /* avvio capitolo: rientro se uscito dal fullscreen su Android */
         resetStick();
@@ -10804,6 +11703,7 @@
         document.getElementById("main-menu").classList.remove("show");
         document.getElementById("options").classList.remove("show");
         document.getElementById("changelog").classList.remove("show");
+        document.getElementById("leaderboard").classList.remove("show");
         document.getElementById("customize").classList.remove("show");
         if (typeof stopOutfitPreview === "function") stopOutfitPreview();
         levelupEl.classList.remove("show");
@@ -11211,6 +12111,7 @@
         document.getElementById("title-screen").classList.remove("show");
         document.getElementById("main-menu").classList.remove("show");
         showMenuScene(); /* lo sfondo col pelato resta anche in personalizzazione */
+        document.getElementById("leaderboard").classList.remove("show");
         document.getElementById("options").classList.remove("show");
         document.getElementById("changelog").classList.remove("show");
         document.getElementById("menu").classList.remove("show");
