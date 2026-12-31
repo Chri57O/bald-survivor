@@ -332,6 +332,73 @@
                     rgba(10,18,26,0) 62%, rgba(10,18,26,0.30));
       }
       .chapter-card .chapter-name, .chapter-card .big-btn { position: relative; z-index: 1; }
+      .chapter-card:not(.locked):not(.coming-soon) { cursor: pointer; }
+      .chapter-actions {
+        position: relative; z-index: 1;
+        display: flex; align-items: stretch; justify-content: center; gap: 9px;
+        width: min(100%, 370px);
+      }
+      .chapter-actions .big-btn { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 10px 12px; }
+      .chapter-stats-btn {
+        flex: 1.15 1 0; min-width: 0; min-height: 48px; padding: 10px 10px;
+        font: inherit; font-size: 15px; font-weight: 900; cursor: pointer;
+        color: #ffffff; background: rgba(10, 18, 26, 0.72);
+        border: 3px solid rgba(255,255,255,0.78); border-radius: 999px;
+        box-shadow: 0 8px 22px rgba(0,0,0,0.40);
+        transition: transform 0.15s ease;
+        -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      }
+      .chapter-stats-btn:active { transform: scale(0.96); }
+      .chapter-stats-btn:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+      .chapter-card.locked .chapter-stats-btn { display: none; }
+      /* Pannello statistiche del capitolo: stessa carta crema di
+         Opzioni/Changelog, valori grandi e leggibili sul telefono */
+      #chapter-stats { z-index: 32; background: rgba(10, 16, 24, 0.68); }
+      #chapter-stats .panel {
+        max-width: 440px; padding: 24px 20px 20px;
+        background: linear-gradient(180deg, rgba(255,248,230,0.97), rgba(255,231,174,0.97));
+        border: 3px solid #8a6238; border-radius: 22px;
+        box-shadow: 0 14px 34px rgba(0,0,0,0.50), inset 0 2px 0 rgba(255,255,255,0.8);
+        color: #2c2410;
+      }
+      #chapter-stats-kicker {
+        margin: 0 0 5px; font-size: 13px; font-weight: 900;
+        letter-spacing: 0.08em; text-transform: uppercase; color: #6e4f24;
+      }
+      #chapter-stats-title {
+        font-size: clamp(27px, 7vw, 38px); color: #2c2410;
+        text-shadow: 0 2px 0 rgba(255,255,255,0.55);
+      }
+      .chapter-stats-grid {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+        margin-top: 18px; text-align: left;
+      }
+      .chapter-stat {
+        min-height: 82px; padding: 12px 13px;
+        background: rgba(255,255,255,0.58);
+        border: 2px solid rgba(138,98,56,0.45); border-radius: 16px;
+      }
+      .chapter-stat span {
+        display: block; min-height: 34px;
+        font-size: 13.5px; font-weight: 800; line-height: 1.25; color: #6e4f24;
+      }
+      .chapter-stat b {
+        display: block; margin-top: 3px;
+        font-size: 27px; font-weight: 900; line-height: 1.1; color: #2c2410;
+        font-variant-numeric: tabular-nums;
+      }
+      #chapter-stats-note {
+        margin-top: 14px; font-size: 13.5px; font-weight: 700;
+        line-height: 1.35; color: #6e4f24;
+      }
+      .chapter-stats-actions { margin-top: 17px; }
+      .chapter-stats-actions .big-btn { flex: 1 1 0; min-height: 52px; padding: 12px 14px; }
+      @media (max-width: 380px) {
+        .chapter-card { padding: 14px 12px; }
+        .chapter-actions { gap: 7px; }
+        .chapter-stat { padding: 11px 10px; }
+        .chapter-stat b { font-size: 24px; }
+      }
       /* Badge spunta verde sui capitoli già completati (dal salvataggio
          «completed», anche completati in passato): ben visibile
          in alto a destra, sopra anteprima e nome. Mai su capitoli
@@ -1064,12 +1131,13 @@
          maiuscolo come il titolo. Solo font e dimensioni (il
          pixel è molto largo, ~1em a carattere): colori, sfondi
          e bordi di ogni pulsante restano quelli di prima. */
-      .big-btn, #restart, .progress-btn, .outfit-chip, .pin-key {
+      .big-btn, #restart, .progress-btn, .outfit-chip, .pin-key, .chapter-stats-btn {
         font-family: "Press Start 2P", "Courier New", monospace;
         font-weight: 400; text-transform: uppercase;
         letter-spacing: 0; line-height: 1.5;
       }
       .big-btn { font-size: 11px; }
+      .chapter-stats-btn { font-size: 9px; }
       #restart { font-size: 12px; }
       #main-menu .menu-actions .big-btn { font-size: 13px; }
       .menu-actions .big-btn, .pause-actions .big-btn { font-size: 11px; }
@@ -1219,65 +1287,115 @@
             <canvas class="chapter-thumb" id="chapter-thumb-1" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-1">Montagna</div>
             <div class="chapter-done-badge" id="chapter-done-1" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <button id="play-1" class="big-btn" type="button">Gioca</button>
+            <div class="chapter-actions">
+              <button id="play-1" class="big-btn" type="button">Gioca</button>
+              <button id="stats-1" class="chapter-stats-btn" type="button" aria-haspopup="dialog">Statistiche</button>
+            </div>
           </div>
           <div class="chapter-card arena" id="chapter-card-2">
             <canvas class="chapter-thumb" id="chapter-thumb-2" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-2">Clash Royale</div>
             <div class="chapter-done-badge" id="chapter-done-2" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <button id="play-2" class="big-btn" type="button">Gioca</button>
+            <div class="chapter-actions">
+              <button id="play-2" class="big-btn" type="button">Gioca</button>
+              <button id="stats-2" class="chapter-stats-btn" type="button" aria-haspopup="dialog">Statistiche</button>
+            </div>
           </div>
           <div class="chapter-card barber" id="chapter-card-3">
             <canvas class="chapter-thumb" id="chapter-thumb-3" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-3">Parrucchiere</div>
             <div class="chapter-done-badge" id="chapter-done-3" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <button id="play-3" class="big-btn" type="button">Gioca</button>
+            <div class="chapter-actions">
+              <button id="play-3" class="big-btn" type="button">Gioca</button>
+              <button id="stats-3" class="chapter-stats-btn" type="button" aria-haspopup="dialog">Statistiche</button>
+            </div>
           </div>
           <div class="chapter-card csc" id="chapter-card-4">
             <canvas class="chapter-thumb" id="chapter-thumb-4" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-4">CSC</div>
             <div class="chapter-done-badge" id="chapter-done-4" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <button id="play-4" class="big-btn" type="button">Gioca</button>
+            <div class="chapter-actions">
+              <button id="play-4" class="big-btn" type="button">Gioca</button>
+              <button id="stats-4" class="chapter-stats-btn" type="button" aria-haspopup="dialog">Statistiche</button>
+            </div>
           </div>
           <div class="chapter-card bakery" id="chapter-card-5">
             <canvas class="chapter-thumb" id="chapter-thumb-5" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-5">Vecchia Bastarda</div>
             <div class="chapter-done-badge" id="chapter-done-5" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <button id="play-5" class="big-btn" type="button">Gioca</button>
+            <div class="chapter-actions">
+              <button id="play-5" class="big-btn" type="button">Gioca</button>
+              <button id="stats-5" class="chapter-stats-btn" type="button" aria-haspopup="dialog">Statistiche</button>
+            </div>
           </div>
           <div class="chapter-card goldbet" id="chapter-card-6">
             <canvas class="chapter-thumb" id="chapter-thumb-6" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-6">Goldbet</div>
             <div class="chapter-done-badge" id="chapter-done-6" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <button id="play-6" class="big-btn" type="button">Gioca</button>
+            <div class="chapter-actions">
+              <button id="play-6" class="big-btn" type="button">Gioca</button>
+              <button id="stats-6" class="chapter-stats-btn" type="button" aria-haspopup="dialog">Statistiche</button>
+            </div>
           </div>
           <div class="chapter-card cinema" id="chapter-card-7">
             <canvas class="chapter-thumb" id="chapter-thumb-7" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-7">Cinema</div>
             <div class="chapter-done-badge" id="chapter-done-7" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <button id="play-7" class="big-btn" type="button">Gioca</button>
+            <div class="chapter-actions">
+              <button id="play-7" class="big-btn" type="button">Gioca</button>
+              <button id="stats-7" class="chapter-stats-btn" type="button" aria-haspopup="dialog">Statistiche</button>
+            </div>
           </div>
           <div class="chapter-card gufo" id="chapter-card-8">
             <canvas class="chapter-thumb" id="chapter-thumb-8" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-8">Gufo</div>
             <div class="chapter-done-badge" id="chapter-done-8" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <button id="play-8" class="big-btn" type="button">Gioca</button>
+            <div class="chapter-actions">
+              <button id="play-8" class="big-btn" type="button">Gioca</button>
+              <button id="stats-8" class="chapter-stats-btn" type="button" aria-haspopup="dialog">Statistiche</button>
+            </div>
           </div>
           <div class="chapter-card airport" id="chapter-card-9">
             <canvas class="chapter-thumb" id="chapter-thumb-9" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-9">Aeroporto</div>
             <div class="chapter-done-badge" id="chapter-done-9" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <button id="play-9" class="big-btn" type="button">Gioca</button>
+            <div class="chapter-actions">
+              <button id="play-9" class="big-btn" type="button">Gioca</button>
+              <button id="stats-9" class="chapter-stats-btn" type="button" aria-haspopup="dialog">Statistiche</button>
+            </div>
           </div>
           <div class="chapter-card bowling" id="chapter-card-10">
             <canvas class="chapter-thumb" id="chapter-thumb-10" width="880" height="400" aria-hidden="true"></canvas>
             <div class="chapter-name" id="chapter-name-10">Bowling</div>
             <div class="chapter-done-badge" id="chapter-done-10" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.8 L9.6 17.8 L19.5 6.8" fill="none" stroke="#1f9d43" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <button id="play-10" class="big-btn" type="button">Gioca</button>
+            <div class="chapter-actions">
+              <button id="play-10" class="big-btn" type="button">Gioca</button>
+              <button id="stats-10" class="chapter-stats-btn" type="button" aria-haspopup="dialog">Statistiche</button>
+            </div>
           </div>
           <div class="chapter-card coming-soon" aria-hidden="true">
             <div class="coming-soon-text">Coming soon...</div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="chapter-stats" class="overlay" role="dialog" aria-modal="true" aria-labelledby="chapter-stats-title">
+      <div class="panel">
+        <p id="chapter-stats-kicker">Statistiche capitolo</p>
+        <h2 id="chapter-stats-title">Montagna</h2>
+        <div class="chapter-stats-grid">
+          <div class="chapter-stat"><span>Partite giocate</span><b id="chapter-stat-plays">0</b></div>
+          <div class="chapter-stat"><span>Completamenti</span><b id="chapter-stat-wins">0</b></div>
+          <div class="chapter-stat"><span>Miglior tempo di completamento</span><b id="chapter-stat-best-time">—</b></div>
+          <div class="chapter-stat"><span>Massimo KO in una partita</span><b id="chapter-stat-max-kills">0</b></div>
+          <div class="chapter-stat"><span>Livello massimo</span><b id="chapter-stat-max-level">—</b></div>
+          <div class="chapter-stat"><span>Miglior sopravvivenza in sconfitta</span><b id="chapter-stat-best-survival">—</b></div>
+        </div>
+        <p id="chapter-stats-note">Contano le partite giocate da ora in poi.</p>
+        <div class="btn-row chapter-stats-actions">
+          <button id="chapter-stats-play" class="big-btn" type="button">Gioca</button>
+          <button id="chapter-stats-close" class="big-btn secondary" type="button">Chiudi</button>
         </div>
       </div>
     </div>
@@ -8262,6 +8380,81 @@
         }
       }
       saveProgress();
+      /* Statistiche per capitolo, in un salvataggio separato dai
+         progressi: partite iniziate, completamenti e record della
+         singola partita. Le partite fatte prima di questa funzione
+         non sono recuperabili, quindi i valori partono da zero. */
+      function emptyChapterStats() {
+        return {
+          plays: 0,
+          wins: 0,
+          bestWinTime: null,
+          maxKills: 0,
+          maxLevel: 0,
+          bestSurvival: null
+        };
+      }
+      var chapterStats = CHAPTER_NAMES.map(emptyChapterStats);
+      var chapterStatsChapter = 1;
+      var runStatsRecorded = false;
+      function saveChapterStats() {
+        try { localStorage.setItem("gioco-pixel-chapter-stats", JSON.stringify(chapterStats)); } catch (err) {}
+      }
+      function cleanStatCount(value) {
+        var n = Number(value);
+        return isFinite(n) && n > 0 ? Math.floor(n) : 0;
+      }
+      function cleanStatTime(value) {
+        var n = Number(value);
+        return isFinite(n) && n > 0 ? n : null;
+      }
+      try {
+        var savedChapterStats = JSON.parse(localStorage.getItem("gioco-pixel-chapter-stats") || "null");
+        if (Array.isArray(savedChapterStats)) {
+          for (var si = 0; si < CHAPTER_NAMES.length; si++) {
+            var savedStat = savedChapterStats[si];
+            if (!savedStat || typeof savedStat !== "object") continue;
+            chapterStats[si] = {
+              plays: cleanStatCount(savedStat.plays),
+              wins: cleanStatCount(savedStat.wins),
+              bestWinTime: cleanStatTime(savedStat.bestWinTime),
+              maxKills: cleanStatCount(savedStat.maxKills),
+              maxLevel: cleanStatCount(savedStat.maxLevel),
+              bestSurvival: cleanStatTime(savedStat.bestSurvival)
+            };
+          }
+        }
+      } catch (err) {}
+      function recordChapterStart(chapter) {
+        var stat = chapterStats[chapter - 1];
+        if (!stat) return;
+        stat.plays += 1;
+        runStatsRecorded = false;
+        saveChapterStats();
+      }
+      function recordChapterResult(won) {
+        if (runStatsRecorded) return;
+        var stat = chapterStats[currentChapter - 1];
+        if (!stat) return;
+        runStatsRecorded = true;
+        stat.maxKills = Math.max(stat.maxKills, kills);
+        stat.maxLevel = Math.max(stat.maxLevel, level);
+        if (won) {
+          stat.wins += 1;
+          if (stat.bestWinTime === null || gameTime < stat.bestWinTime) {
+            stat.bestWinTime = gameTime;
+          }
+        } else if (stat.bestSurvival === null || gameTime > stat.bestSurvival) {
+          stat.bestSurvival = gameTime;
+        }
+        saveChapterStats();
+      }
+      function resetChapterStats() {
+        chapterStats = CHAPTER_NAMES.map(emptyChapterStats);
+        runStatsRecorded = false;
+        saveChapterStats();
+        document.getElementById("chapter-stats").classList.remove("show");
+      }
       /* Un capitolo è giocabile solo se raggiunto: completando il
          precedente o col PIN. Nessun flag permanente di sblocco totale. */
       function chapterUnlocked(n) { return n <= progress.unlocked; }
@@ -8271,6 +8464,7 @@
           var card = document.getElementById("chapter-card-" + n);
           var nameEl = document.getElementById("chapter-name-" + n);
           var playBtn = document.getElementById("play-" + n);
+          var statsBtn = document.getElementById("stats-" + n);
           /* Badge spunta solo se il capitolo risulta completato nel
              salvataggio esistente (vale anche per quelli finiti
              in passato) e non è bloccato. */
@@ -8283,11 +8477,63 @@
           playBtn.setAttribute("aria-label", unlocked
             ? "Gioca: " + CHAPTER_NAMES[n - 1] + (completed ? ", capitolo completato" : "")
             : "Capitolo bloccato: completa il capitolo precedente");
+          /* Capitoli bloccati: niente nome, anteprima o statistiche. */
+          statsBtn.disabled = !unlocked;
+          statsBtn.setAttribute("aria-label", unlocked
+            ? "Statistiche: " + CHAPTER_NAMES[n - 1]
+            : "Statistiche non disponibili per il capitolo bloccato");
           /* sfondo con una porzione della mappa vera, solo se
              sbloccato: i bloccati restano «?» senza anteprima */
           if (unlocked) drawChapterThumb(n);
         }
       }
+      function openChapterStats(chapter) {
+        if (!chapterUnlocked(chapter)) return;
+        chapterStatsChapter = chapter;
+        var stat = chapterStats[chapter - 1] || emptyChapterStats();
+        document.getElementById("chapter-stats-title").textContent = CHAPTER_NAMES[chapter - 1];
+        document.getElementById("chapter-stat-plays").textContent = stat.plays;
+        document.getElementById("chapter-stat-wins").textContent = stat.wins;
+        document.getElementById("chapter-stat-best-time").textContent =
+          stat.bestWinTime === null ? "—" : formatTime(stat.bestWinTime);
+        document.getElementById("chapter-stat-max-kills").textContent = stat.maxKills;
+        document.getElementById("chapter-stat-max-level").textContent =
+          stat.maxLevel > 0 ? stat.maxLevel : "—";
+        document.getElementById("chapter-stat-best-survival").textContent =
+          stat.bestSurvival === null ? "—" : formatTime(stat.bestSurvival);
+        document.getElementById("chapter-stats-play").setAttribute(
+          "aria-label", "Gioca: " + CHAPTER_NAMES[chapter - 1]);
+        document.getElementById("chapter-stats").classList.add("show");
+        document.getElementById("chapter-stats-close").focus({ preventScroll: true });
+      }
+      function closeChapterStats() {
+        var panel = document.getElementById("chapter-stats");
+        if (!panel.classList.contains("show")) return;
+        panel.classList.remove("show");
+        var statsBtn = document.getElementById("stats-" + chapterStatsChapter);
+        if (statsBtn && !statsBtn.disabled) statsBtn.focus({ preventScroll: true });
+      }
+      for (var statsChapter = 1; statsChapter <= CHAPTER_NAMES.length; statsChapter++) {
+        (function (chapter) {
+          document.getElementById("stats-" + chapter).addEventListener("click", function () {
+            openChapterStats(chapter);
+          });
+          /* Toccare la card (fuori dai pulsanti) apre le statistiche;
+             «Gioca» resta l'unico pulsante che avvia la partita. */
+          document.getElementById("chapter-card-" + chapter).addEventListener("click", function (e) {
+            if (e.target.closest && e.target.closest("button")) return;
+            openChapterStats(chapter);
+          });
+        })(statsChapter);
+      }
+      document.getElementById("chapter-stats-close").addEventListener("click", closeChapterStats);
+      document.getElementById("chapter-stats").addEventListener("click", function (e) {
+        if (e.target === this) closeChapterStats();
+      });
+      document.getElementById("chapter-stats-play").addEventListener("click", function () {
+        document.getElementById("chapter-stats").classList.remove("show");
+        restartGame(chapterStatsChapter);
+      });
       /* Porzione di mappa mostrata nella card di ogni capitolo */
       var THUMB_VIEWS = {
         1: { x: 300, y: 300, w: 660, h: 300, bg: "#567f50" },
@@ -8651,6 +8897,11 @@
       window.addEventListener("keydown", function (e) {
         keys[e.key.toLowerCase()] = true;
         if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(e.key.toLowerCase()) >= 0) e.preventDefault();
+        if (e.key === "Escape" && !e.repeat &&
+            document.getElementById("chapter-stats").classList.contains("show")) {
+          closeChapterStats();
+          return;
+        }
         if ((e.key === "Escape" || e.key.toLowerCase() === "p") && !e.repeat) {
           if (gameState === "playing") { pauseGame(); return; }
           if (gameState === "paused") { resumeGame(); return; }
@@ -8660,7 +8911,8 @@
         } else if (gameState === "levelup" && ["1", "2", "3"].indexOf(e.key) >= 0) {
           var choice = currentChoices[Number(e.key) - 1];
           if (choice) chooseUpgrade(choice);
-        } else if ((gameState === "gameover" || gameState === "victory" || gameState === "menu") && e.key === "Enter") {
+        } else if ((gameState === "gameover" || gameState === "victory" || gameState === "menu") && e.key === "Enter" &&
+                   !document.getElementById("chapter-stats").classList.contains("show")) {
           /* se un pulsante ha il fuoco, Invio attiva quello (es.
              «Torna al menu principale» dai capitoli), non la partita */
           var focused = document.activeElement;
@@ -10136,6 +10388,7 @@
         resetStick();
         hideMenuScene();
         gameState = "gameover";
+        recordChapterResult(false);
         spawnBurst(player.x, player.y - 18, ["#ffd94d", "#ffffff", "#e4572e"], 36);
         document.getElementById("go-time").textContent = formatTime(gameTime);
         document.getElementById("go-level").textContent = level;
@@ -10151,6 +10404,7 @@
         resetStick();
         hideMenuScene();
         gameState = "victory";
+        recordChapterResult(true);
         enemyShots = []; snowZones = []; strikes = []; registers = []; pelicanDrops = [];
         var winBurst = bossDeath ? bossDeathCenter(bossDeath.e) : { x: player.x, y: player.y - 30 };
         spawnBurst(winBurst.x, winBurst.y, ["#ffd94d", "#ffffff", "#e8c85a", "#7ee787"], 60);
@@ -10417,6 +10671,7 @@
         resetAirportMiniBoss();
         gameState = "menu";
         refreshChapterMenu();
+        document.getElementById("chapter-stats").classList.remove("show");
         document.getElementById("menu").classList.add("show");
         document.getElementById("main-menu").classList.remove("show");
         showMenuScene(); /* lo sfondo col pelato resta anche nei capitoli */
@@ -10444,6 +10699,7 @@
         bossDeath = null;
         resetAirportMiniBoss();
         gameState = "mainmenu";
+        document.getElementById("chapter-stats").classList.remove("show");
         ["menu", "customize", "options", "changelog", "gameover", "victory"].forEach(function (id) {
           document.getElementById(id).classList.remove("show");
         });
@@ -10485,6 +10741,8 @@
           if (!chapterUnlocked(chapter)) { showMenu(); return; }
           currentChapter = chapter;
         }
+        recordChapterStart(currentChapter);
+        document.getElementById("chapter-stats").classList.remove("show");
         enterFullscreen(); /* avvio capitolo: rientro se uscito dal fullscreen su Android */
         resetStick();
         document.getElementById("pause").classList.remove("show");
@@ -10597,6 +10855,7 @@
         btn.classList.remove("armed");
         progress = { unlocked: 1, completed: [false, false, false, false, false, false, false, false, false, false] };
         saveProgress();
+        resetChapterStats(); /* azzerare i progressi azzera anche le statistiche */
         refreshChapterMenu();
         btn.textContent = "Progressi azzerati";
         resetArmTimer = setTimeout(function () {
