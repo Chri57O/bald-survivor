@@ -1,0 +1,13 @@
+{
+  "name": "bald-survivor-classifica",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": {
+    "bindings": [
+      { "name": "LEADERBOARD", "class_name": "Leaderboard" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Leaderboard"] }
+  ]
+}
