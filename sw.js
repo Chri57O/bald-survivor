@@ -1,7 +1,7 @@
 // Bald Survivor! - service worker minimale
 // Network-first per pagina e navigazioni: gli aggiornamenti arrivano subito.
 // Cache-first per icone e manifest.
-const CACHE = 'bald-survivor-v35';
+const CACHE = 'bald-survivor-v36';
 const ASSETS = ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
